@@ -1,0 +1,19 @@
+---
+import Base from '@/layouts/Base.astro';
+import QuoteSection from '@/components/sections/QuoteSection.astro';
+import Guarantee from '@/components/sections/Guarantee.astro';
+import Testimonials from '@/components/sections/Testimonials.astro';
+---
+<!-- Landing de conversão: ideal como destino de anúncios (Google Ads / Meta). -->
+<Base
+  title="Orçamento de ar-condicionado grátis em 60 segundos"
+  description="Peça seu orçamento de instalação, manutenção, higienização ou conserto de ar-condicionado. Resposta no WhatsApp em até 2 horas úteis, com preço fechado."
+  breadcrumbs={[{ name: 'Orçamento', href: '/orcamento' }]}
+  hideMobileCta
+>
+  <div class="spacer dark"></div>
+  <QuoteSection standalone title="Seu orçamento em 60 segundos. Preço fechado no WhatsApp." />
+  <Testimonials />
+  <Guarantee />
+</Base>
+<style>.spacer { height: calc(68px + env(safe-area-inset-top)); }</style>

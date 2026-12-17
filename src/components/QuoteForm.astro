@@ -1,0 +1,238 @@
+---
+/**
+ * Formulário de orçamento em etapas.
+ *  • Sem JS: um formulário comum que faz POST em /api/leads (funciona sempre).
+ *  • Com JS: vira um wizard de 4 passos, com auto-avanço, validação por etapa,
+ *    máscara de telefone, token anti-bot e Idempotency-Key (sem duplicar lead).
+ * Menos campos por tela = menos abandono, principalmente no celular.
+ */
+import Icon from './ui/Icon.astro';
+import { services } from '@/config/site';
+import { whatsappLink } from '@/lib/format';
+
+interface Props { id?: string; compact?: boolean }
+const { id = 'formulario' } = Astro.props;
+
+const urgency = [
+  { v: 'hoje', t: 'Hoje', d: 'Está parado ou é urgente' },
+  { v: 'semana', t: 'Esta semana', d: 'Quero resolver logo' },
+  { v: 'mes', t: 'Este mês', d: 'Estou me planejando' },
+  { v: 'pesquisando', t: 'Só pesquisando', d: 'Quero entender preços' },
+];
+const property = [
+  { v: 'apartamento', t: 'Apartamento' },
+  { v: 'casa', t: 'Casa' },
+  { v: 'escritorio', t: 'Escritório' },
+  { v: 'comercio', t: 'Comércio' },
+  { v: 'industria', t: 'Indústria' },
+];
+---
+<form id={id} class="qf" action="/api/leads" method="post" data-quote novalidate data-hide-mcta>
+  <div class="head">
+    <p class="step-label" aria-live="polite"><span data-step-label>Etapa 1 de 4</span> · <span class="muted">leva menos de 1 minuto</span></p>
+    <div class="bar" aria-hidden="true"><span data-bar></span></div>
+  </div>
+
+  <!-- Passo 1 -->
+  <fieldset class="step" data-step="1">
+    <legend class="q">O que você precisa?</legend>
+    <div class="cards">
+      {services.map((s) => (
+        <label class="opt">
+          <input type="radio" name="service" value={s.slug} required data-auto />
+          <span class="ic"><Icon name={s.icon} size={22} /></span>
+          <span class="t">{s.name}</span>
+        </label>
+      ))}
+      <label class="opt">
+        <input type="radio" name="service" value="outro" data-auto />
+        <span class="ic"><Icon name="plus" size={22} /></span>
+        <span class="t">Outro</span>
+      </label>
+    </div>
+    <p class="err" data-err="service"></p>
+  </fieldset>
+
+  <!-- Passo 2 -->
+  <fieldset class="step" data-step="2">
+    <legend class="q">Onde vai ser o serviço?</legend>
+    <div class="pills">
+      {property.map((p, i) => (
+        <label class="pill"><input type="radio" name="property" value={p.v} required checked={i === 0} /><span>{p.t}</span></label>
+      ))}
+    </div>
+    <p class="err" data-err="property"></p>
+    <div class="row2">
+      <div class="f">
+        <label for={`${id}-units`}>Quantos aparelhos?</label>
+        <div class="stepper">
+          <button type="button" data-units="-1" aria-label="Menos aparelhos"><Icon name="minus" size={18} /></button>
+          <input id={`${id}-units`} name="units" type="number" inputmode="numeric" min="1" max="200" value="1" />
+          <button type="button" data-units="1" aria-label="Mais aparelhos"><Icon name="plus" size={18} /></button>
+        </div>
+      </div>
+      <div class="f">
+        <label for={`${id}-district`}>Bairro ou cidade</label>
+        <input id={`${id}-district`} name="district" type="text" autocomplete="address-level3" placeholder="Ex.: Pinheiros" maxlength="80" />
+      </div>
+    </div>
+  </fieldset>
+
+  <!-- Passo 3 -->
+  <fieldset class="step" data-step="3">
+    <legend class="q">Para quando?</legend>
+    <div class="cards urg">
+      {urgency.map((u) => (
+        <label class="opt row">
+          <input type="radio" name="urgency" value={u.v} required data-auto />
+          <span class="t">{u.t}<small>{u.d}</small></span>
+          <span class="tick" aria-hidden="true"><Icon name="check" size={16} /></span>
+        </label>
+      ))}
+    </div>
+    <p class="err" data-err="urgency"></p>
+    <div class="f">
+      <label for={`${id}-message`}>Quer contar mais? <span class="muted">(opcional)</span></label>
+      <textarea id={`${id}-message`} name="message" rows="3" maxlength="1000" placeholder="Ex.: o ar da sala está pingando e fazendo barulho"></textarea>
+    </div>
+  </fieldset>
+
+  <!-- Passo 4 -->
+  <fieldset class="step" data-step="4">
+    <legend class="q">Para onde mandamos o orçamento?</legend>
+    <div class="f">
+      <label for={`${id}-name`}>Seu nome</label>
+      <input id={`${id}-name`} name="name" type="text" autocomplete="name" required minlength="2" maxlength="80" placeholder="Como podemos te chamar?" />
+      <p class="err" data-err="name"></p>
+    </div>
+    <div class="f">
+      <label for={`${id}-phone`}>WhatsApp</label>
+      <input id={`${id}-phone`} name="phone" type="tel" inputmode="tel" autocomplete="tel-national" required placeholder="(11) 90000-0000" maxlength="20" data-phone />
+      <p class="err" data-err="phone"></p>
+    </div>
+    <div class="f">
+      <label for={`${id}-email`}>E-mail <span class="muted">(opcional)</span></label>
+      <input id={`${id}-email`} name="email" type="email" autocomplete="email" inputmode="email" maxlength="120" placeholder="voce@email.com" />
+      <p class="err" data-err="email"></p>
+    </div>
+    <label class="consent">
+      <input type="checkbox" name="consent" required />
+      <span>Autorizo o contato por WhatsApp, telefone ou e-mail sobre este orçamento, conforme a <a href="/politica-de-privacidade" target="_blank">política de privacidade</a>.</span>
+    </label>
+    <p class="err" data-err="consent"></p>
+  </fieldset>
+
+  <!-- Anti-spam e atribuição (invisíveis para humanos) -->
+  <div class="hp" aria-hidden="true">
+    <label>Não preencha este campo <input type="text" name="website" tabindex="-1" autocomplete="off" /></label>
+  </div>
+  <input type="hidden" name="token" />
+  <input type="hidden" name="btu" />
+
+  <p class="alert" role="alert" data-alert hidden></p>
+
+  <div class="nav">
+    <button type="button" class="btn btn-ghost back" data-back hidden><span class="sr-only">Voltar</span><Icon name="arrow" class="flip" /></button>
+    <button type="button" class="btn btn-lg next" data-next hidden>Continuar <Icon name="arrow" class="arrow" /></button>
+    <button type="submit" class="btn btn-ice btn-lg submit" data-submit>
+      <span class="lbl">Receber meu orçamento</span>
+      <span class="spin" aria-hidden="true"></span>
+      <Icon name="arrow" class="arrow" />
+    </button>
+  </div>
+
+  <p class="assure"><Icon name="shield" size={16} /> Sem spam. Seus dados ficam só com a gente (LGPD). Resposta em até 2h úteis.</p>
+  <p class="alt">Prefere conversar? <a href={whatsappLink()} target="_blank" rel="noopener">Chame no WhatsApp</a></p>
+</form>
+
+<style>
+  .qf { grid-template-columns: minmax(0, 1fr); position: relative; background: #fff; color: var(--ink); border-radius: var(--r-lg); padding: 1.5rem 1.25rem; box-shadow: 0 40px 100px -40px rgb(6 16 27 / 0.45), 0 0 0 1px var(--line); display: grid; gap: 1.25rem; }
+  .head { display: grid; gap: 0.6rem; }
+  .step-label { font-size: var(--t-xs); font-weight: 650; letter-spacing: 0.04em; }
+  .muted { color: var(--mute); font-weight: 500; }
+  .bar { height: 4px; border-radius: 4px; background: var(--paper-2); overflow: hidden; }
+  .bar span { display: block; height: 100%; width: 25%; background: linear-gradient(90deg, var(--ice-2), var(--ice)); border-radius: inherit; transition: width 0.6s var(--ease); }
+  :global(.no-js) .head { display: none; }
+
+  .step { border: 0; padding: 0; margin: 0; min-width: 0; display: grid; gap: 1rem; }
+  .q { font-family: var(--f-display); font-size: var(--t-xl); font-weight: 600; letter-spacing: -0.035em; line-height: 1.1; margin-bottom: 1rem; padding: 0; }
+  :global(.js) .qf[data-wizard] .step:not(.active) { display: none; }
+  .qf[data-wizard] .step.active { animation: stepIn 0.5s var(--ease); }
+  @keyframes stepIn { from { opacity: 0; transform: translateX(16px); } }
+
+  .cards { display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; }
+  .opt { position: relative; display: grid; gap: 0.6rem; align-content: start; padding: 1rem; min-height: 96px; border-radius: var(--r); border: 1.5px solid var(--line); cursor: pointer; transition: border-color 0.2s, background 0.2s, transform 0.2s var(--ease); -webkit-tap-highlight-color: transparent; }
+  .opt:active { transform: scale(0.98); }
+  .opt input { position: absolute; opacity: 0; inset: 0; cursor: pointer; }
+  .opt .ic { width: 40px; height: 40px; border-radius: 12px; background: var(--paper-2); display: grid; place-items: center; transition: background 0.2s; }
+  .opt .t { font-weight: 650; line-height: 1.2; font-size: var(--t-sm); }
+  .opt:hover { border-color: rgb(6 16 27 / 0.3); }
+  .opt:has(input:checked) { border-color: var(--ink); background: rgb(155 231 255 / 0.16); }
+  .opt:has(input:checked) .ic { background: var(--ice); }
+  .opt:has(input:focus-visible) { outline: 2px solid var(--ice-2); outline-offset: 2px; }
+  .urg { grid-template-columns: 1fr; }
+  .opt.row { grid-template-columns: 1fr auto; align-items: center; min-height: 64px; padding: 0.9rem 1rem; }
+  .opt.row .t { font-size: var(--t-md); display: grid; gap: 0.1rem; }
+  .opt.row small { font-weight: 500; color: var(--mute); font-size: var(--t-xs); }
+  .tick { width: 26px; height: 26px; border-radius: 50%; border: 1.5px solid var(--line); display: grid; place-items: center; color: transparent; transition: all 0.2s; }
+  .opt:has(input:checked) .tick { background: var(--ink); border-color: var(--ink); color: var(--paper); }
+
+  .pills { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+  .pill { position: relative; }
+  .pill input { position: absolute; opacity: 0; inset: 0; cursor: pointer; }
+  .pill span { display: inline-flex; align-items: center; min-height: 44px; padding: 0 1rem; border-radius: 999px; border: 1.5px solid var(--line); font-weight: 600; font-size: var(--t-sm); transition: all 0.2s; }
+  .pill:has(input:checked) span { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+  .pill:has(input:focus-visible) span { outline: 2px solid var(--ice-2); outline-offset: 2px; }
+
+  .row2 { display: grid; gap: 1rem; }
+  .f { display: grid; gap: 0.4rem; }
+  .f > label { font-weight: 600; font-size: var(--t-sm); }
+  input[type='text'], input[type='tel'], input[type='email'], textarea {
+    width: 100%; min-height: 54px; padding: 0.9rem 1rem; border-radius: 14px; border: 1.5px solid var(--line); background: var(--paper);
+    font-size: 1.0625rem; /* ≥16px: evita zoom no iOS */ transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+  }
+  textarea { resize: vertical; min-height: 96px; }
+  input:focus, textarea:focus { outline: none; border-color: var(--ink); background: #fff; box-shadow: 0 0 0 4px rgb(155 231 255 / 0.45); }
+  input[aria-invalid='true'] { border-color: #d0453a; }
+  .stepper { display: grid; grid-template-columns: 54px 1fr 54px; border: 1.5px solid var(--line); border-radius: 14px; overflow: hidden; background: var(--paper); }
+  .stepper button { min-height: 54px; display: grid; place-items: center; }
+  .stepper button:hover { background: var(--paper-2); }
+  .stepper input { min-width: 0; border: 0; border-radius: 0; text-align: center; font-family: var(--f-display); font-size: 1.35rem; font-weight: 600; background: transparent; -moz-appearance: textfield; appearance: textfield; min-height: 54px; width: 100%; }
+  .stepper input::-webkit-inner-spin-button { -webkit-appearance: none; }
+  .stepper input:focus { box-shadow: none; }
+
+  .consent { display: grid; grid-template-columns: 24px 1fr; gap: 0.75rem; align-items: start; font-size: var(--t-xs); color: var(--mute); line-height: 1.5; cursor: pointer; }
+  .consent input { width: 22px; height: 22px; accent-color: var(--ink); margin-top: 1px; }
+  .consent a { color: var(--ink); }
+  .err { color: #c0392b; font-size: var(--t-xs); font-weight: 600; min-height: 0; }
+  .err:empty { display: none; }
+  .alert { padding: 0.9rem 1rem; border-radius: 12px; background: #fff3ef; color: #9c2f16; font-size: var(--t-sm); font-weight: 550; }
+  .alert a { color: inherit; font-weight: 700; }
+
+  .hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+
+  .nav { display: flex; gap: 0.6rem; }
+  .nav .next, .nav .submit { flex: 1; min-width: 0; white-space: normal; }
+  @media (max-width: 479px) { .nav .btn-lg { font-size: var(--t-md); padding-inline: 1rem; } }
+  .back { width: 58px; min-height: 58px; padding: 0; flex: none; }
+  .back :global(.flip) { transform: rotate(180deg); }
+  .submit .spin { display: none; width: 18px; height: 18px; border-radius: 50%; border: 2.5px solid currentColor; border-right-color: transparent; animation: rot 0.7s linear infinite; }
+  .submit[aria-busy='true'] .spin { display: block; }
+  .submit[aria-busy='true'] :global(.arrow) { display: none; }
+  @keyframes rot { to { transform: rotate(360deg); } }
+  .assure { display: flex; gap: 0.4rem; align-items: center; justify-content: center; text-align: center; font-size: var(--t-xs); color: var(--mute); }
+  .alt { text-align: center; font-size: var(--t-sm); color: var(--mute); }
+  .alt a { color: #0a7a3c; font-weight: 650; }
+
+  @media (min-width: 640px) {
+    .qf { padding: 2.25rem; }
+    .cards { grid-template-columns: repeat(3, 1fr); }
+    .urg { grid-template-columns: 1fr 1fr; }
+    .row2 { grid-template-columns: 0.8fr 1.2fr; }
+  }
+</style>
+
+<script>
+  import { initQuoteForm } from '@/scripts/quote-form';
+  document.querySelectorAll<HTMLFormElement>('[data-quote]').forEach(initQuoteForm);
+</script>

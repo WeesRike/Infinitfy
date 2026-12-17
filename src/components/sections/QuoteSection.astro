@@ -1,0 +1,44 @@
+---
+import QuoteForm from '../QuoteForm.astro';
+import Icon from '../ui/Icon.astro';
+import { contact, proof } from '@/config/site';
+import { whatsappLink, telLink } from '@/lib/format';
+interface Props { title?: string; standalone?: boolean }
+const { title = 'Seu orçamento em 60 segundos.', standalone = false } = Astro.props;
+const H = standalone ? 'h1' : 'h2';
+---
+<section class="quote section dark grain" id="orcamento" aria-labelledby="quote-title">
+  <div class="wrap grid">
+    <div class="side">
+      <p class="eyebrow">Orçamento grátis</p>
+      <H id="quote-title" class="h-section">{title}</H>
+      <p class="lede">Responda 4 perguntas rápidas. Um especialista (não um robô) responde no seu WhatsApp em até 2 horas úteis com o preço fechado.</p>
+      <ul role="list" class="checks">
+        <li><Icon name="check" size={20} /> Sem compromisso e sem visita de vendedor</li>
+        <li><Icon name="check" size={20} /> Preço fechado por escrito</li>
+        <li><Icon name="check" size={20} /> Técnico em até {proof.responseHours}h úteis para consertos</li>
+        <li><Icon name="check" size={20} /> Pix ou até 10x sem juros no cartão</li>
+      </ul>
+      <div class="direct">
+        <p>Prefere falar direto?</p>
+        <a href={whatsappLink()} target="_blank" rel="noopener"><Icon name="whatsapp" size={20} /> {contact.whatsappDisplay}</a>
+        <a href={telLink()}><Icon name="phone" size={20} /> {contact.phoneDisplay}</a>
+      </div>
+    </div>
+    <QuoteForm />
+  </div>
+</section>
+<style>
+  .quote { background: radial-gradient(80% 60% at 100% 0%, rgb(95 208 245 / 0.2), transparent 70%), var(--ink); }
+  .quote > .wrap { position: relative; z-index: 1; }
+  .grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2.5rem; align-items: start; }
+  .checks { display: grid; gap: 0.8rem; margin-top: 2rem; }
+  .checks li { display: flex; gap: 0.7rem; align-items: flex-start; }
+  .checks :global(svg) { color: var(--ice); flex: none; margin-top: 2px; }
+  .direct { margin-top: 2.5rem; padding-top: 1.5rem; border-top: 1px solid var(--line-dark); display: grid; gap: 0.6rem; }
+  .direct p { color: var(--mute-dark); font-size: var(--t-sm); }
+  .direct a { display: inline-flex; gap: 0.6rem; align-items: center; text-decoration: none; font-family: var(--f-display); font-size: var(--t-xl); letter-spacing: -0.03em; }
+  .direct a:hover { color: var(--ice); }
+  @media (max-width: 959px) { .side .checks, .side .direct { display: none; } .side .lede { font-size: var(--t-md); } }
+  @media (min-width: 960px) { .grid { grid-template-columns: 0.9fr 1.1fr; gap: 4rem; } .side { position: sticky; top: 100px; } }
+</style>

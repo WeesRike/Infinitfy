@@ -1,0 +1,42 @@
+---
+import Base from '@/layouts/Base.astro';
+import PageHero from '@/components/PageHero.astro';
+import Icon from '@/components/ui/Icon.astro';
+import FinalCta from '@/components/sections/FinalCta.astro';
+import { areas } from '@/config/site';
+const crumbs = [{ name: 'Áreas atendidas', href: '/areas-atendidas' }];
+---
+<Base
+  title="Áreas atendidas — ar-condicionado em São Paulo e ABC"
+  description="Atendemos Zona Oeste, Zona Sul e ABC Paulista com técnicos próprios. Veja bairros, tempo de chegada e serviços disponíveis na sua região."
+  breadcrumbs={crumbs}
+>
+  <PageHero eyebrow="Onde atendemos" title="Perto de você. <em>De verdade.</em>" lede="Equipes divididas por região para chegar rápido — sem cobrar deslocamento abusivo." crumbs={crumbs} />
+  <section class="section">
+    <div class="wrap">
+      <ul role="list" class="list">
+        {areas.map((a) => (
+          <li class="reveal">
+            <a href={`/atendimento/${a.slug}`}>
+              <span class="eta"><Icon name="clock" size={16} /> {a.eta}</span>
+              <h2>{a.name}</h2>
+              <p>{a.neighborhoods.join(' · ')}</p>
+              <span class="go">Ver região <Icon name="arrow" size={18} /></span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+  <FinalCta />
+</Base>
+<style>
+  .list { display: grid; gap: 1rem; }
+  .list a { display: grid; gap: 0.75rem; padding: 2rem; border-radius: var(--r-lg); background: #fff; border: 1px solid var(--line); text-decoration: none; box-shadow: var(--shadow); transition: transform 0.4s var(--ease); height: 100%; }
+  .list a:hover { transform: translateY(-4px); }
+  .eta { display: inline-flex; align-items: center; gap: 0.4rem; font-size: var(--t-xs); font-weight: 650; color: #0a8f5a; }
+  h2 { font-size: var(--t-2xl); }
+  p { color: var(--mute); font-size: var(--t-sm); }
+  .go { display: inline-flex; align-items: center; gap: 0.4rem; font-weight: 650; margin-top: 0.5rem; }
+  @media (min-width: 900px) { .list { grid-template-columns: repeat(3, 1fr); } }
+</style>

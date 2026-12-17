@@ -1,0 +1,47 @@
+---
+import Icon from '../ui/Icon.astro';
+import { proof } from '@/config/site';
+const items = [
+  { icon: 'shield', t: `${proof.warrantyMonths} meses de garantia`, d: 'Na instalação, por escrito. 90 dias em reparos e manutenções.' },
+  { icon: 'doc', t: 'Preço fechado', d: 'O valor aprovado é o valor final. Imprevisto é problema nosso.' },
+  { icon: 'check', t: 'Voltou? Voltamos.', d: 'Se o mesmo defeito reaparecer na garantia, retornamos sem custo em até 24h.' },
+  { icon: 'clock', t: 'Pontualidade', d: 'Atrasou mais de 30 minutos sem avisar? A visita é por nossa conta.' },
+] as const;
+---
+<section class="guarantee section" aria-labelledby="g-title">
+  <div class="wrap box dark grain">
+    <div class="seal" aria-hidden="true">
+      <svg viewBox="0 0 200 200" class="ring">
+        <defs><path id="circ" d="M100,100 m-78,0 a78,78 0 1,1 156,0 a78,78 0 1,1 -156,0" /></defs>
+        <text><textPath href="#circ">GARANTIA POR ESCRITO · GARANTIA POR ESCRITO · </textPath></text>
+      </svg>
+      <span class="num big">{proof.warrantyMonths}</span><span class="m">meses</span>
+    </div>
+    <div class="content">
+      <p class="eyebrow">Risco zero</p>
+      <h2 id="g-title" class="h-section">Se não ficar perfeito, <span class="serif-em">a conta é nossa</span>.</h2>
+      <ul role="list" class="items">
+        {items.map((i) => (
+          <li><Icon name={i.icon} size={22} /><div><h3>{i.t}</h3><p>{i.d}</p></div></li>
+        ))}
+      </ul>
+    </div>
+  </div>
+</section>
+<style>
+  .box { position: relative; overflow: hidden; border-radius: var(--r-lg); padding: clamp(2rem, 5vw, 4.5rem); display: grid; gap: 2.5rem; }
+  .box > * { position: relative; z-index: 1; }
+  .seal { position: relative; width: 170px; height: 170px; display: grid; place-content: center; text-align: center; }
+  .ring { position: absolute; inset: 0; animation: spin 24s linear infinite; }
+  .ring text { fill: var(--ice); font-size: 13.5px; letter-spacing: 0.22em; font-weight: 600; font-family: var(--f-body); }
+  .big { font-size: 4rem; line-height: 0.9; font-weight: 500; color: var(--frost); }
+  .m { font-size: var(--t-xs); text-transform: uppercase; letter-spacing: 0.16em; color: var(--mute-dark); font-weight: 600; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .items { display: grid; gap: 1.5rem; margin-top: 2.5rem; }
+  .items li { display: flex; gap: 1rem; align-items: flex-start; }
+  .items li > :global(svg) { flex: none; color: var(--ice); margin-top: 2px; }
+  h3 { font-size: var(--t-lg); letter-spacing: -0.02em; }
+  .items p { color: var(--mute-dark); font-size: var(--t-sm); margin-top: 0.25rem; }
+  @media (min-width: 700px) { .items { grid-template-columns: 1fr 1fr; gap: 2rem; } }
+  @media (min-width: 1000px) { .box { grid-template-columns: 220px 1fr; align-items: start; } .seal { width: 210px; height: 210px; } }
+</style>

@@ -1,0 +1,69 @@
+---
+import Base from '@/layouts/Base.astro';
+import Icon from '@/components/ui/Icon.astro';
+import { whatsappLink } from '@/lib/format';
+import { services } from '@/config/site';
+---
+<Base title="Pedido recebido" description="Recebemos seu pedido de orçamento." noindex hideMobileCta>
+  <section class="ty dark grain">
+    <div class="wrap inner">
+      <div class="badge" aria-hidden="true"><Icon name="check" size={40} /></div>
+      <p class="eyebrow">Pedido recebido</p>
+      <h1><span data-hello>Pronto!</span> Seu orçamento já está na fila.</h1>
+      <p class="proto">Protocolo <strong class="num" data-protocol>—</strong></p>
+      <p class="lede">Um especialista vai responder no seu WhatsApp em até 2 horas úteis. Quer adiantar? Continue a conversa agora — com fotos do aparelho fica ainda mais rápido.</p>
+      <a class="btn btn-whats btn-lg" href={whatsappLink()} data-wa target="_blank" rel="noopener" data-track="whatsapp_thanks"><Icon name="whatsapp" /> Continuar no WhatsApp</a>
+
+      <ol role="list" class="next">
+        <li><span class="n num">1</span><div><strong>Agora</strong><p>Seu pedido foi priorizado pela urgência que você informou.</p></div></li>
+        <li><span class="n num">2</span><div><strong>Em até 2h úteis</strong><p>Você recebe o preço fechado por escrito no WhatsApp.</p></div></li>
+        <li><span class="n num">3</span><div><strong>Você aprova</strong><p>Agendamos no melhor horário e mandamos nome e foto do técnico.</p></div></li>
+      </ol>
+    </div>
+  </section>
+  <section class="section more">
+    <div class="wrap">
+      <p class="eyebrow">Enquanto isso</p>
+      <ul role="list" class="links">
+        <li><a href="/calculadora-de-btus">Calcule os BTUs do seu ambiente <Icon name="arrow" size={18} /></a></li>
+        <li><a href="/blog">Leia nossos guias de ar-condicionado <Icon name="arrow" size={18} /></a></li>
+        <li><a href={`/servicos/${services[2]!.slug}`}>Por que higienizar o ar-condicionado <Icon name="arrow" size={18} /></a></li>
+      </ul>
+    </div>
+  </section>
+</Base>
+<style>
+  .ty { padding: calc(68px + env(safe-area-inset-top) + 3rem) 0 var(--section); position: relative; overflow: hidden; background: radial-gradient(70% 70% at 50% 0%, rgb(31 191 117 / 0.22), transparent 70%), var(--ink); }
+  .inner { position: relative; z-index: 1; display: grid; gap: 1.25rem; justify-items: start; max-width: 720px; }
+  .badge { width: 76px; height: 76px; border-radius: 50%; background: var(--ok); color: #fff; display: grid; place-items: center; animation: pop 0.7s var(--ease-spring) both; box-shadow: 0 0 0 12px rgb(31 191 117 / 0.15); }
+  @keyframes pop { from { transform: scale(0.4); opacity: 0; } }
+  h1 { font-size: var(--t-3xl); max-width: 14ch; }
+  .proto { font-size: var(--t-lg); color: var(--mute-dark); }
+  .proto strong { color: var(--frost); font-size: 1.3em; letter-spacing: 0.02em; }
+  .next { display: grid; gap: 1.25rem; margin-top: 2rem; width: 100%; }
+  .next li { display: flex; gap: 1rem; align-items: flex-start; }
+  .n { flex: none; width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; border: 1px solid var(--line-dark); color: var(--ice); }
+  .next p { color: var(--mute-dark); font-size: var(--t-sm); }
+  .links { display: grid; gap: 0.5rem; margin-top: 1.25rem; }
+  .links a { display: flex; justify-content: space-between; align-items: center; padding: 1.25rem 0; border-bottom: 1px solid var(--line); text-decoration: none; font-family: var(--f-display); font-size: var(--t-xl); letter-spacing: -0.03em; }
+</style>
+<script>
+  import { track } from '@/scripts/analytics';
+  const params = new URLSearchParams(location.search);
+  let data: { protocol?: string; whatsapp?: string; name?: string } = {};
+  try { data = JSON.parse(sessionStorage.getItem('zf:lead') ?? '{}'); } catch { /* */ }
+  const protocol = params.get('p') ?? data.protocol;
+  if (protocol && /^[A-Z]{2}-\d{4}-[A-Z0-9]{4}$/.test(protocol)) {
+    document.querySelector('[data-protocol]')!.textContent = protocol;
+    const wa = document.querySelector<HTMLAnchorElement>('[data-wa]')!;
+    if (data.whatsapp?.startsWith('https://wa.me/')) wa.href = data.whatsapp;
+    else wa.href = wa.href.split('?')[0] + '?text=' + encodeURIComponent(`Olá! Acabei de pedir um orçamento pelo site. Meu protocolo é ${protocol}.`);
+  }
+  if (data.name) document.querySelector('[data-hello]')!.textContent = `Pronto, ${data.name}!`;
+  // Evento de conversão (Google Ads / GA4 via GTM) — dispara uma vez por protocolo
+  const key = `zf:conv:${protocol}`;
+  if (protocol && !sessionStorage.getItem(key)) {
+    track('conversion_lead', { protocol });
+    sessionStorage.setItem(key, '1');
+  }
+</script>

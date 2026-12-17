@@ -1,0 +1,106 @@
+---
+import Base from '@/layouts/Base.astro';
+import PageHero from '@/components/PageHero.astro';
+import Icon from '@/components/ui/Icon.astro';
+import Process from '@/components/sections/Process.astro';
+import Guarantee from '@/components/sections/Guarantee.astro';
+import Faq from '@/components/sections/Faq.astro';
+import Services from '@/components/sections/Services.astro';
+import QuoteSection from '@/components/sections/QuoteSection.astro';
+import Compare from '@/components/sections/Compare.astro';
+import { services, faq as generalFaq, contact, type Service } from '@/config/site';
+import { serviceNode, faqNode } from '@/lib/seo/schema';
+import { formatBRL, whatsappLink } from '@/lib/format';
+
+export function getStaticPaths() {
+  return services.map((s) => ({ params: { slug: s.slug }, props: { service: s } }));
+}
+
+const { service } = Astro.props as { service: Service };
+const url = new URL(`/servicos/${service.slug}`, Astro.site);
+const faqs = [...service.faq, ...generalFaq.slice(1, 4)];
+const crumbs = [{ name: 'Serviços', href: '/servicos' }, { name: service.name, href: `/servicos/${service.slug}` }];
+const title = `${service.keyword} em ${contact.address.city}`;
+---
+<Base
+  title={`${title} — preço e garantia`}
+  description={service.metaDescription}
+  breadcrumbs={crumbs}
+  schema={[serviceNode(service, url, Astro.site!), faqNode(faqs, url)]}
+>
+  <PageHero
+    eyebrow={service.name}
+    title={`${service.keyword} <em>em ${contact.address.city}</em>`}
+    lede={`${service.promise} ${service.short}`}
+    crumbs={crumbs}
+    cta={false}
+  >
+    <div class="offer">
+      <div class="price">
+        {service.priceFrom ? (
+          <><small>a partir de</small><strong class="num">{formatBRL(service.priceFrom)}</strong><span>{service.priceUnit}</span></>
+        ) : (
+          <><small>investimento</small><strong>Sob medida</strong><span>{service.priceUnit}</span></>
+        )}
+      </div>
+      <div class="meta"><Icon name="clock" size={18} /> {service.duration}</div>
+      <div class="ctas">
+        <a class="btn btn-ice btn-lg" href={`/orcamento?servico=${service.slug}`} data-track={`quote_service_${service.slug}`}>Pedir orçamento <Icon name="arrow" class="arrow" /></a>
+        <a class="btn btn-ghost btn-lg" href={whatsappLink(`Olá! Quero um orçamento de ${service.name.toLowerCase()}.`)} target="_blank" rel="noopener"><Icon name="whatsapp" /> WhatsApp</a>
+      </div>
+    </div>
+  </PageHero>
+
+  {service.signs && (
+    <section class="signs section" aria-labelledby="signs-title">
+      <div class="wrap">
+        <p class="eyebrow">Sinais de alerta</p>
+        <h2 id="signs-title" class="h-section">Se você reconhece algum destes, <span class="serif-em">é hora</span>.</h2>
+        <ul role="list" class="sign-list">
+          {service.signs.map((s, i) => <li class="reveal"><span class="num">{String(i + 1).padStart(2, '0')}</span>{s}</li>)}
+        </ul>
+      </div>
+    </section>
+  )}
+
+  <section class="includes section" aria-labelledby="inc-title">
+    <div class="wrap grid">
+      <div>
+        <p class="eyebrow">O que está incluso</p>
+        <h2 id="inc-title" class="h-section">Escopo por escrito. <span class="serif-em">Nada fica no “depois a gente vê”.</span></h2>
+        <p class="lede">{service.forWho}</p>
+      </div>
+      <ol role="list" class="inc">
+        {service.includes.map((i) => <li class="reveal"><Icon name="check" size={20} /> {i}</li>)}
+      </ol>
+    </div>
+  </section>
+
+  {service.slug === 'instalacao-de-ar-condicionado' || service.slug === 'conserto-de-ar-condicionado' ? <Compare /> : null}
+  <Process />
+  <Guarantee />
+  <QuoteSection title={`Orçamento de ${service.name.toLowerCase()} em 60 segundos.`} />
+  <Faq items={faqs} title={`Dúvidas sobre ${service.name.toLowerCase()}`} />
+  <Services title="Outros serviços que fazemos com o mesmo padrão." exclude={service.slug} />
+</Base>
+
+<style>
+  .offer { display: grid; gap: 1rem; margin-top: 1rem; width: 100%; }
+  .price { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.25rem 0.6rem; }
+  .price small { font-size: var(--t-xs); color: var(--mute-dark); text-transform: uppercase; letter-spacing: 0.12em; font-weight: 600; }
+  .price strong { font-size: clamp(2.4rem, 1.6rem + 3vw, 3.5rem); font-weight: 500; line-height: 1; color: var(--frost); letter-spacing: -0.04em; font-family: var(--f-display); }
+  .price span { color: var(--mute-dark); font-size: var(--t-sm); }
+  .meta { display: inline-flex; align-items: center; gap: 0.5rem; color: var(--mute-dark); font-size: var(--t-sm); }
+  .meta :global(svg) { color: var(--ice); }
+  .ctas { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 0.5rem; }
+  .sign-list { display: grid; gap: 0.75rem; margin-top: 2.5rem; }
+  .sign-list li { display: flex; align-items: center; gap: 1.25rem; padding: 1.25rem 1.5rem; border-radius: var(--r); background: #fff; border: 1px solid var(--line); font-family: var(--f-display); font-size: var(--t-xl); letter-spacing: -0.03em; }
+  .sign-list .num { font-size: var(--t-sm); color: var(--heat); font-weight: 600; }
+  .includes { background: var(--paper-2); }
+  .grid { display: grid; gap: 2.5rem; }
+  .inc { display: grid; gap: 0.75rem; }
+  .inc li { display: flex; gap: 0.8rem; align-items: flex-start; padding: 1.1rem 1.25rem; background: #fff; border-radius: var(--r); border: 1px solid var(--line); font-weight: 550; }
+  .inc :global(svg) { color: #0a8f5a; flex: none; margin-top: 2px; }
+  @media (min-width: 800px) { .sign-list { grid-template-columns: 1fr 1fr; } }
+  @media (min-width: 960px) { .grid { grid-template-columns: 1fr 1fr; align-items: start; } }
+</style>

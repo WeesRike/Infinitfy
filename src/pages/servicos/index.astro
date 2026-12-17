@@ -1,0 +1,32 @@
+---
+import Base from '@/layouts/Base.astro';
+import PageHero from '@/components/PageHero.astro';
+import Services from '@/components/sections/Services.astro';
+import Plans from '@/components/sections/Plans.astro';
+import Guarantee from '@/components/sections/Guarantee.astro';
+import FinalCta from '@/components/sections/FinalCta.astro';
+import { services } from '@/config/site';
+
+const crumbs = [{ name: 'Serviços', href: '/servicos' }];
+const itemList = {
+  '@type': 'ItemList',
+  itemListElement: services.map((s, i) => ({ '@type': 'ListItem', position: i + 1, url: new URL(`/servicos/${s.slug}`, Astro.site).href, name: s.keyword })),
+};
+---
+<Base
+  title="Serviços de ar-condicionado e climatização em São Paulo"
+  description="Instalação, manutenção preventiva, higienização, conserto, PMOC e projetos VRF. Preço de partida publicado, escopo por escrito e garantia em todos os serviços."
+  breadcrumbs={crumbs}
+  schema={[itemList]}
+>
+  <PageHero
+    eyebrow="Serviços"
+    title="Um único responsável pelo <em>seu conforto térmico</em>."
+    lede="Do split do quarto ao VRF do escritório: mesma equipe, mesmo padrão, mesma garantia por escrito."
+    crumbs={crumbs}
+  />
+  <Services title="Escolha o serviço — ou peça um diagnóstico e a gente indica." />
+  <Plans />
+  <Guarantee />
+  <FinalCta />
+</Base>

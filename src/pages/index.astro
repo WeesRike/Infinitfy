@@ -1,0 +1,39 @@
+---
+import Base from '@/layouts/Base.astro';
+import Hero from '@/components/sections/Hero.astro';
+import Brands from '@/components/sections/Brands.astro';
+import Thermostat from '@/components/sections/Thermostat.astro';
+import Services from '@/components/sections/Services.astro';
+import Stats from '@/components/sections/Stats.astro';
+import Process from '@/components/sections/Process.astro';
+import Compare from '@/components/sections/Compare.astro';
+import BtuCalculator from '@/components/sections/BtuCalculator.astro';
+import Plans from '@/components/sections/Plans.astro';
+import Testimonials from '@/components/sections/Testimonials.astro';
+import Guarantee from '@/components/sections/Guarantee.astro';
+import QuoteSection from '@/components/sections/QuoteSection.astro';
+import Faq from '@/components/sections/Faq.astro';
+import FinalCta from '@/components/sections/FinalCta.astro';
+import { faq } from '@/config/site';
+import { faqNode } from '@/lib/seo/schema';
+
+const title = 'Ar-condicionado em São Paulo: instalação, manutenção e higienização | Zéfiro';
+const description =
+  'Instalação, manutenção, higienização e conserto de ar-condicionado em São Paulo com técnicos próprios, preço fechado e garantia de 12 meses por escrito. Orçamento grátis em 60 segundos.';
+---
+<Base {title} {description} schema={[faqNode(faq, new URL('/', Astro.site))]}>
+  <Hero />
+  <Brands />
+  <Thermostat />
+  <Services />
+  <Stats />
+  <Process />
+  <Compare />
+  <BtuCalculator />
+  <Plans />
+  <Testimonials />
+  <Guarantee />
+  <QuoteSection />
+  <Faq items={faq} />
+  <FinalCta />
+</Base>

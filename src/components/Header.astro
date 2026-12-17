@@ -1,0 +1,102 @@
+---
+import Logo from './ui/Logo.astro';
+import Icon from './ui/Icon.astro';
+import { nav, contact, services } from '@/config/site';
+import { telLink, whatsappLink } from '@/lib/format';
+interface Props { tone?: 'dark' | 'light' }
+const { tone = 'dark' } = Astro.props;
+const path = Astro.url.pathname;
+---
+<header class="header" data-header data-tone={tone}>
+  <div class="wrap bar">
+    <a href="/" class="home"><Logo /></a>
+
+    <nav class="desk" aria-label="Principal">
+      <ul role="list">
+        {nav.map((n) => (
+          <li><a href={n.href} aria-current={path.startsWith(n.href) ? 'page' : undefined}>{n.label}</a></li>
+        ))}
+      </ul>
+    </nav>
+
+    <div class="actions">
+      <a class="tel" href={telLink()}><Icon name="phone" size={18} /><span>{contact.phoneDisplay}</span></a>
+      <a class="btn btn-ice cta" href="/orcamento">Orçamento grátis</a>
+      <button class="menu-btn" popovertarget="menu" aria-label="Abrir menu">
+        <Icon name="menu" />
+      </button>
+    </div>
+  </div>
+
+  <div id="menu" popover class="sheet dark">
+    <div class="sheet-top wrap">
+      <Logo />
+      <button popovertarget="menu" popovertargetaction="hide" class="close" aria-label="Fechar menu"><Icon name="x" /></button>
+    </div>
+    <nav class="wrap sheet-nav" aria-label="Menu">
+      <p class="eyebrow">Serviços</p>
+      <ul role="list" class="svc">
+        {services.map((s) => <li><a href={`/servicos/${s.slug}`}>{s.name}<Icon name="arrow" size={18} /></a></li>)}
+      </ul>
+      <ul role="list" class="main">
+        {nav.filter((n) => n.href !== '/servicos').map((n) => <li><a href={n.href}>{n.label}</a></li>)}
+        <li><a href="/areas-atendidas">Áreas atendidas</a></li>
+      </ul>
+      <div class="sheet-cta">
+        <a class="btn btn-ice btn-lg btn-block" href="/orcamento">Pedir orçamento em 60s <Icon name="arrow" class="arrow" /></a>
+        <a class="btn btn-whats btn-lg btn-block" href={whatsappLink()} rel="noopener" target="_blank"><Icon name="whatsapp" /> Chamar no WhatsApp</a>
+        <a class="btn btn-ghost btn-block" href={telLink()}><Icon name="phone" size={18} /> Ligar {contact.phoneDisplay}</a>
+      </div>
+    </nav>
+  </div>
+</header>
+
+<style>
+  .header {
+    position: fixed; inset: 0 0 auto; z-index: 50; color: var(--paper);
+    padding-top: env(safe-area-inset-top);
+    transition: background 0.4s var(--ease), box-shadow 0.4s, backdrop-filter 0.4s;
+  }
+  .header[data-tone='light'] { color: var(--ink); }
+  .header:global(.scrolled) {
+    color: var(--paper);
+    background: rgb(6 16 27 / 0.78);
+    backdrop-filter: blur(16px) saturate(1.4);
+    -webkit-backdrop-filter: blur(16px) saturate(1.4);
+    box-shadow: 0 1px 0 rgb(255 255 255 / 0.06);
+  }
+  .bar { display: flex; align-items: center; justify-content: space-between; gap: 1rem; height: 68px; }
+  .home { text-decoration: none; }
+  .desk { display: none; }
+  .desk ul { display: flex; gap: 2rem; }
+  .desk a { text-decoration: none; font-weight: 500; font-size: var(--t-sm); opacity: 0.82; transition: opacity 0.2s; position: relative; }
+  .desk a:hover, .desk a[aria-current] { opacity: 1; }
+  .desk a::after { content: ''; position: absolute; left: 0; right: 0; bottom: -6px; height: 1.5px; background: var(--ice); transform: scaleX(0); transform-origin: left; transition: transform 0.4s var(--ease); }
+  .desk a:hover::after, .desk a[aria-current]::after { transform: scaleX(1); }
+  .actions { display: flex; align-items: center; gap: 0.5rem; }
+  .tel { display: none; align-items: center; gap: 0.4rem; text-decoration: none; font-weight: 600; font-size: var(--t-sm); margin-right: 0.75rem; }
+  .cta { min-height: 42px; padding: 0.55rem 1.1rem; font-size: var(--t-sm); }
+  .menu-btn { display: grid; place-items: center; width: var(--tap); height: var(--tap); border-radius: 50%; }
+  @media (max-width: 420px) { .cta { display: none; } }
+  @media (min-width: 1000px) {
+    .desk, .tel { display: flex; }
+    .menu-btn { display: none; }
+  }
+
+  .sheet {
+    position: fixed; inset: 0; width: 100%; height: 100dvh; max-width: none; max-height: none; margin: 0; border: 0; padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom);
+    overflow-y: auto; overscroll-behavior: contain;
+    opacity: 0; transform: translateY(-12px);
+    transition: opacity 0.35s var(--ease), transform 0.45s var(--ease), overlay 0.45s allow-discrete, display 0.45s allow-discrete;
+  }
+  .sheet:popover-open { opacity: 1; transform: none; }
+  @starting-style { .sheet:popover-open { opacity: 0; transform: translateY(-12px); } }
+  .sheet-top { display: flex; justify-content: space-between; align-items: center; height: 68px; }
+  .close { width: var(--tap); height: var(--tap); display: grid; place-items: center; }
+  .sheet-nav { padding-block: 1.5rem 2.5rem; display: grid; gap: 1.25rem; }
+  .svc a { display: flex; justify-content: space-between; align-items: center; padding: 0.95rem 0; border-bottom: 1px solid var(--line-dark); text-decoration: none; font-family: var(--f-display); font-size: 1.6rem; letter-spacing: -0.03em; }
+  .svc a :global(svg) { color: var(--ice); }
+  .main { display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem; padding-top: 0.5rem; }
+  .main a { text-decoration: none; color: var(--mute-dark); font-weight: 500; }
+  .sheet-cta { display: grid; gap: 0.75rem; margin-top: 1rem; }
+</style>

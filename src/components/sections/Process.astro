@@ -1,0 +1,40 @@
+---
+const steps = [
+  { t: 'Você conta o que precisa', d: 'Em 60 segundos pelo site ou no WhatsApp. Sem cadastro, sem ligação de vendedor insistente.' },
+  { t: 'Recebe o preço fechado', d: 'Orçamento por escrito em até 2 horas úteis. O valor que você aprova é o valor que você paga.' },
+  { t: 'Técnico identificado na porta', d: 'Nome, foto e horário confirmados antes. Uniforme, proteção para móveis e piso, limpeza ao sair.' },
+  { t: 'Garantia no seu bolso', d: 'Relatório com fotos e certificado de garantia digital. E a gente lembra você da próxima manutenção.' },
+];
+---
+<section class="process section dark grain" aria-labelledby="proc-title">
+  <div class="wrap">
+    <div class="section-head split">
+      <div>
+        <p class="eyebrow">Como funciona</p>
+        <h2 id="proc-title" class="h-section">Quatro passos. <span class="serif-em">Zero dor de cabeça.</span></h2>
+      </div>
+      <p class="lede">Do primeiro “oi” ao ar gelando, você sabe exatamente o que vai acontecer, quem vai aparecer e quanto vai custar.</p>
+    </div>
+    <ol class="steps" role="list">
+      {steps.map((s, i) => (
+        <li class="step reveal">
+          <span class="n num">{i + 1}</span>
+          <h3>{s.t}</h3>
+          <p>{s.d}</p>
+        </li>
+      ))}
+    </ol>
+  </div>
+</section>
+<style>
+  .process > .wrap { position: relative; z-index: 1; }
+  .steps { display: grid; gap: 1rem; counter-reset: step; }
+  .step { position: relative; padding: 1.75rem; border-radius: var(--r-lg); background: rgb(255 255 255 / 0.04); border: 1px solid var(--line-dark); overflow: hidden; }
+  .step::after { content: ''; position: absolute; left: 0; top: 0; height: 2px; width: 100%; background: linear-gradient(90deg, var(--ice), transparent); transform: scaleX(0); transform-origin: left; transition: transform 1.2s 0.3s var(--ease); }
+  .step:global(.in)::after { transform: scaleX(1); }
+  .n { display: grid; place-items: center; width: 46px; height: 46px; border-radius: 50%; background: var(--ice); color: var(--ink); font-size: 1.25rem; font-weight: 600; margin-bottom: 2.5rem; }
+  h3 { font-size: var(--t-xl); letter-spacing: -0.03em; }
+  p { color: var(--mute-dark); margin-top: 0.75rem; font-size: var(--t-sm); line-height: 1.55; }
+  @media (min-width: 700px) { .steps { grid-template-columns: 1fr 1fr; } }
+  @media (min-width: 1100px) { .steps { grid-template-columns: repeat(4, 1fr); } .n { margin-bottom: 4rem; } }
+</style>

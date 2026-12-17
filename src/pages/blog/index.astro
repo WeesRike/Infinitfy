@@ -1,0 +1,42 @@
+---
+import Base from '@/layouts/Base.astro';
+import PageHero from '@/components/PageHero.astro';
+import Icon from '@/components/ui/Icon.astro';
+import FinalCta from '@/components/sections/FinalCta.astro';
+import { getCollection } from 'astro:content';
+const posts = (await getCollection('blog')).sort((a, b) => b.data.published.getTime() - a.data.published.getTime());
+const fmt = new Intl.DateTimeFormat('pt-BR', { day: '2-digit', month: 'short', year: 'numeric' });
+const crumbs = [{ name: 'Guias', href: '/blog' }];
+---
+<Base title="Guias de ar-condicionado: BTUs, limpeza, PMOC e economia" description="Guias práticos e sem enrolação sobre ar-condicionado: quantos BTUs comprar, quando limpar, como economizar energia e o que a lei exige das empresas." breadcrumbs={crumbs} pageType="CollectionPage">
+  <PageHero eyebrow="Guias" title="O que ninguém te explica <em>sobre ar-condicionado</em>." lede="Conteúdo técnico, em português claro, escrito por quem instala e conserta todo dia." crumbs={crumbs} cta={false} />
+  <section class="section">
+    <div class="wrap">
+      <ul role="list" class="posts">
+        {posts.map((p, i) => (
+          <li class:list={['reveal', { first: i === 0 }]}>
+            <a href={`/blog/${p.id}`}>
+              <span class="meta"><time datetime={p.data.published.toISOString()}>{fmt.format(p.data.published)}</time> · {p.data.readingMinutes} min de leitura</span>
+              <h2>{p.data.title}</h2>
+              <p>{p.data.description}</p>
+              <span class="go">Ler guia <Icon name="arrow" size={18} /></span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+  <FinalCta />
+</Base>
+<style>
+  .posts { display: grid; gap: 1rem; }
+  .posts a { display: grid; gap: 0.75rem; height: 100%; padding: 2rem; border-radius: var(--r-lg); background: #fff; border: 1px solid var(--line); text-decoration: none; box-shadow: var(--shadow); transition: transform 0.4s var(--ease); }
+  .posts a:hover { transform: translateY(-4px); }
+  .first a { background: var(--ink); color: var(--paper); }
+  .first p, .first .meta { color: var(--mute-dark) !important; }
+  .meta { font-size: var(--t-xs); color: var(--mute); font-weight: 600; }
+  h2 { font-size: var(--t-xl); }
+  p { color: var(--mute); font-size: var(--t-sm); }
+  .go { display: inline-flex; gap: 0.4rem; align-items: center; font-weight: 650; margin-top: auto; }
+  @media (min-width: 900px) { .posts { grid-template-columns: repeat(3, 1fr); } .first { grid-column: span 3; } .first h2 { font-size: var(--t-2xl); max-width: 22ch; } }
+</style>

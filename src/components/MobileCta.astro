@@ -1,0 +1,51 @@
+---
+import Icon from './ui/Icon.astro';
+import { whatsappLink } from '@/lib/format';
+---
+<!-- Barra de ação fixa na zona do polegar. Some quando o formulário está visível. -->
+<div class="mcta" data-mcta>
+  <a class="btn btn-whats" href={whatsappLink()} target="_blank" rel="noopener" data-track="whatsapp_sticky">
+    <Icon name="whatsapp" /> WhatsApp
+  </a>
+  <a class="btn btn-ice" href="/orcamento" data-track="quote_sticky">Orçamento em 60s <Icon name="arrow" class="arrow" /></a>
+</div>
+
+<style>
+  .mcta {
+    position: fixed; z-index: 40; left: 0.75rem; right: 0.75rem; bottom: calc(0.75rem + env(safe-area-inset-bottom));
+    display: grid; grid-template-columns: 1fr 1.4fr; gap: 0.5rem; padding: 0.5rem;
+    background: rgb(6 16 27 / 0.82); backdrop-filter: blur(16px) saturate(1.5); -webkit-backdrop-filter: blur(16px) saturate(1.5);
+    border: 1px solid rgb(255 255 255 / 0.08); border-radius: 999px;
+    box-shadow: 0 20px 50px -10px rgb(0 0 0 / 0.5);
+    transform: translateY(160%); transition: transform 0.6s var(--ease);
+  }
+  .mcta .btn { min-height: 50px; padding-inline: 0.75rem; font-size: 0.98rem; }
+  :global(.mcta.show) { transform: none; }
+  :global(.no-js) .mcta { transform: none; }
+  @media (min-width: 1000px) { .mcta { display: none; } }
+</style>
+
+<script>
+  const bar = document.querySelector<HTMLElement>('[data-mcta]');
+  if (bar) {
+    let pastHero = false;
+    let formVisible = false;
+    const update = () => bar.classList.toggle('show', pastHero && !formVisible);
+    const onScroll = () => {
+      const next = window.scrollY > window.innerHeight * 0.6;
+      if (next !== pastHero) { pastHero = next; update(); }
+    };
+    addEventListener('scroll', onScroll, { passive: true });
+    onScroll();
+    const forms = document.querySelectorAll('[data-hide-mcta]');
+    if (forms.length) {
+      const seen = new Set<Element>();
+      const io = new IntersectionObserver((entries) => {
+        for (const e of entries) e.isIntersecting ? seen.add(e.target) : seen.delete(e.target);
+        formVisible = seen.size > 0;
+        update();
+      });
+      forms.forEach((f) => io.observe(f));
+    }
+  }
+</script>

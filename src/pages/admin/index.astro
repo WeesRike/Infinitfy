@@ -1,0 +1,140 @@
+---
+/**
+ * Painel de leads (mini-CRM). Renderizado no servidor, protegido por Basic Auth
+ * no middleware. Filtros, pipeline de status, ticket estimado e exportação CSV.
+ */
+export const prerender = false;
+import '@/styles/global.css';
+import Logo from '@/components/ui/Logo.astro';
+import { leadRepository } from '@/server/container';
+import { STATUS, type LeadStatus } from '@/server/leads/schema';
+import { getService } from '@/config/site';
+import { displayBrPhone, formatBRL } from '@/lib/format';
+import type { Tier } from '@/server/leads/scoring';
+
+const q = Astro.url.searchParams;
+const status = STATUS.includes(q.get('status') as LeadStatus) ? (q.get('status') as LeadStatus) : undefined;
+const tier = ['quente', 'morno', 'frio'].includes(q.get('tier') ?? '') ? (q.get('tier') as Tier) : undefined;
+const search = q.get('q')?.slice(0, 60) || undefined;
+const page = Math.max(1, Number(q.get('p')) || 1);
+const repo = leadRepository();
+const { items, total } = repo.list({ status, tier, q: search, limit: 30, offset: (page - 1) * 30 });
+const stats = repo.stats();
+const label: Record<LeadStatus, string> = { novo: 'Novo', em_contato: 'Em contato', orcamento_enviado: 'Orçamento enviado', ganho: 'Ganho', perdido: 'Perdido' };
+const urg: Record<string, string> = { hoje: 'Hoje', semana: 'Esta semana', mes: 'Este mês', pesquisando: 'Pesquisando' };
+const dt = new Intl.DateTimeFormat('pt-BR', { dateStyle: 'short', timeStyle: 'short', timeZone: 'America/Sao_Paulo' });
+const qs = (o: Record<string, string | undefined>) => {
+  const p = new URLSearchParams();
+  for (const [k, v] of Object.entries({ status, tier, q: search, ...o })) if (v) p.set(k, v);
+  const s = p.toString();
+  return s ? `?${s}` : '?';
+};
+---
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>Leads · Painel</title>
+    <link rel="icon" href="/favicon.svg" />
+  </head>
+  <body>
+    <header class="top dark">
+      <div class="wrap row"><a href="/admin"><Logo /></a><a class="btn btn-ghost" href="/api/admin/leads.csv">Exportar CSV</a></div>
+    </header>
+    <main class="wrap main">
+      <section class="kpis" aria-label="Indicadores">
+        <div><span>Leads (7 dias)</span><strong class="num">{stats.last7d}</strong></div>
+        <div class="hot"><span>Quentes aguardando</span><strong class="num">{stats.hot}</strong></div>
+        <div><span>Pipeline estimado</span><strong class="num">{formatBRL(stats.pipelineValue)}</strong></div>
+        <div><span>Fechados</span><strong class="num">{stats.won}<small> / {stats.total}</small></strong></div>
+      </section>
+
+      <form class="filters" method="get">
+        <input type="search" name="q" value={search ?? ''} placeholder="Nome, telefone, protocolo, bairro" />
+        <select name="status">
+          <option value="">Todos os status</option>
+          {STATUS.map((s) => <option value={s} selected={s === status}>{label[s]}</option>)}
+        </select>
+        <select name="tier">
+          <option value="">Todas as temperaturas</option>
+          <option value="quente" selected={tier === 'quente'}>🔥 Quente</option>
+          <option value="morno" selected={tier === 'morno'}>🌤️ Morno</option>
+          <option value="frio" selected={tier === 'frio'}>❄️ Frio</option>
+        </select>
+        <button class="btn" type="submit">Filtrar</button>
+      </form>
+
+      <p class="count">{total} lead(s)</p>
+      {items.length === 0 && <p class="empty">Nenhum lead por aqui ainda. Assim que alguém pedir orçamento, ele aparece nesta lista.</p>}
+      <ul role="list" class="leads">
+        {items.map((l) => (
+          <li class:list={['lead', l.tier, { suspect: l.suspect }]}>
+            <div class="l-head">
+              <span class="tier">{l.tier === 'quente' ? '🔥' : l.tier === 'morno' ? '🌤️' : '❄️'} {l.score}</span>
+              <strong>{l.name}</strong>
+              <span class="proto">{l.protocol}</span>
+              {l.suspect && <span class="flag">revisar</span>}
+            </div>
+            <p class="l-meta">
+              {getService(l.service)?.name ?? 'Outro'} · {l.units} aparelho(s) · {l.property} · {urg[l.urgency] ?? l.urgency}
+              {l.district && <> · {l.district}</>}
+              {l.estValue && <> · <b>{formatBRL(l.estValue)}</b></>}
+            </p>
+            {l.message && <p class="l-msg">“{l.message}”</p>}
+            <div class="l-actions">
+              <a class="btn btn-whats" href={`https://wa.me/${l.phone}?text=${encodeURIComponent(`Olá, ${l.name.split(' ')[0]}! Aqui é da Zéfiro, sobre seu pedido ${l.protocol}.`)}`} target="_blank" rel="noopener">WhatsApp {displayBrPhone(l.phone)}</a>
+              <form method="post" action={`/api/admin/leads/${l.id}`} class="status">
+                <label class="sr-only" for={`st-${l.id}`}>Status</label>
+                <select id={`st-${l.id}`} name="status">{STATUS.map((s) => <option value={s} selected={s === l.status}>{label[s]}</option>)}</select>
+                <button class="btn btn-ghost" type="submit">Salvar</button>
+              </form>
+              <time datetime={l.createdAt}>{dt.format(new Date(l.createdAt))}</time>
+            </div>
+          </li>
+        ))}
+      </ul>
+      <nav class="pager" aria-label="Paginação">
+        {page > 1 && <a class="btn btn-ghost" href={qs({ p: String(page - 1) })}>Anterior</a>}
+        {page * 30 < total && <a class="btn btn-ghost" href={qs({ p: String(page + 1) })}>Próxima</a>}
+      </nav>
+    </main>
+  </body>
+</html>
+<style>
+  body { background: var(--paper); }
+  .top { padding: 0.75rem 0; }
+  .row { display: flex; justify-content: space-between; align-items: center; }
+  .row a { text-decoration: none; }
+  .main { padding-block: 2rem 4rem; display: grid; gap: 1.25rem; }
+  .kpis { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
+  .kpis div { padding: 1.25rem; background: #fff; border-radius: var(--r); border: 1px solid var(--line); display: grid; gap: 0.25rem; }
+  .kpis span { font-size: var(--t-xs); color: var(--mute); font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; }
+  .kpis strong { font-size: 2rem; font-weight: 500; }
+  .kpis small { font-size: 0.5em; color: var(--mute); }
+  .kpis .hot { background: var(--ink); color: var(--paper); }
+  .filters { display: grid; gap: 0.5rem; }
+  .filters input, .filters select { min-height: 48px; padding: 0 1rem; border-radius: 12px; border: 1px solid var(--line); background: #fff; }
+  .count { color: var(--mute); font-size: var(--t-sm); }
+  .empty { padding: 3rem 1.5rem; text-align: center; background: #fff; border-radius: var(--r); color: var(--mute); }
+  .leads { display: grid; gap: 0.75rem; }
+  .lead { background: #fff; border: 1px solid var(--line); border-left: 4px solid var(--paper-2); border-radius: var(--r); padding: 1.25rem; display: grid; gap: 0.5rem; }
+  .lead.quente { border-left-color: var(--heat); }
+  .lead.morno { border-left-color: var(--heat-2); }
+  .lead.frio { border-left-color: var(--ice-2); }
+  .lead.suspect { opacity: 0.6; }
+  .l-head { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem; }
+  .tier { font-weight: 700; font-size: var(--t-sm); }
+  .proto { font-size: var(--t-xs); color: var(--mute); font-family: ui-monospace, monospace; }
+  .flag { font-size: var(--t-xs); background: #fff3cd; padding: 0.15rem 0.5rem; border-radius: 6px; }
+  .l-meta { font-size: var(--t-sm); color: var(--mute); }
+  .l-msg { font-size: var(--t-sm); background: var(--paper); padding: 0.75rem; border-radius: 10px; }
+  .l-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; }
+  .l-actions .btn { min-height: 40px; padding: 0.5rem 1rem; font-size: var(--t-sm); }
+  .status { display: flex; gap: 0.4rem; }
+  .status select { min-height: 40px; border-radius: 999px; border: 1px solid var(--line); padding: 0 0.75rem; background: #fff; }
+  time { margin-left: auto; font-size: var(--t-xs); color: var(--mute); }
+  .pager { display: flex; gap: 0.5rem; }
+  @media (min-width: 800px) { .kpis { grid-template-columns: repeat(4, 1fr); } .filters { grid-template-columns: 1fr auto auto auto; } }
+</style>

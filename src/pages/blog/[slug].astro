@@ -1,0 +1,52 @@
+---
+import Base from '@/layouts/Base.astro';
+import PageHero from '@/components/PageHero.astro';
+import Icon from '@/components/ui/Icon.astro';
+import QuoteSection from '@/components/sections/QuoteSection.astro';
+import { getCollection, render, type CollectionEntry } from 'astro:content';
+import { articleNode } from '@/lib/seo/schema';
+import { getService } from '@/config/site';
+
+export async function getStaticPaths() {
+  const posts = await getCollection('blog');
+  return posts.map((p) => ({ params: { slug: p.id }, props: { post: p } }));
+}
+const { post } = Astro.props as { post: CollectionEntry<'blog'> };
+const { Content } = await render(post);
+const url = new URL(`/blog/${post.id}`, Astro.site);
+const fmt = new Intl.DateTimeFormat('pt-BR', { day: '2-digit', month: 'long', year: 'numeric' });
+const service = post.data.service ? getService(post.data.service) : undefined;
+const crumbs = [{ name: 'Guias', href: '/blog' }, { name: post.data.title, href: `/blog/${post.id}` }];
+---
+<Base title={post.data.title} description={post.data.description} breadcrumbs={crumbs} pageType="Article" schema={[articleNode(post.data, url, Astro.site!)]}>
+  <PageHero eyebrow={`Guia · ${post.data.readingMinutes} min de leitura`} title={post.data.title} crumbs={crumbs} cta={false}>
+    <p class="by">Por {post.data.author} · <time datetime={post.data.published.toISOString()}>{fmt.format(post.data.published)}</time></p>
+  </PageHero>
+  <article class="section">
+    <div class="wrap layout">
+      <div class="prose"><Content /></div>
+      {service && (
+        <aside class="aside">
+          <div class="card">
+            <p class="eyebrow">Serviço relacionado</p>
+            <p class="t">{service.keyword}</p>
+            <p class="d">{service.promise}</p>
+            <a class="btn btn-ice btn-block" href={`/orcamento?servico=${service.slug}`}>Pedir orçamento <Icon name="arrow" class="arrow" /></a>
+            <a class="more" href={`/servicos/${service.slug}`}>Ver detalhes do serviço</a>
+          </div>
+        </aside>
+      )}
+    </div>
+  </article>
+  <QuoteSection />
+</Base>
+<style>
+  .by { color: var(--mute-dark); font-size: var(--t-sm); }
+  .layout { display: grid; gap: 3rem; }
+  .card { position: sticky; top: 96px; padding: 1.75rem; border-radius: var(--r-lg); background: var(--ink); color: var(--paper); display: grid; gap: 0.75rem; }
+  .card .eyebrow { color: var(--mute-dark); }
+  .t { font-family: var(--f-display); font-size: var(--t-xl); letter-spacing: -0.03em; line-height: 1.1; }
+  .d { color: var(--mute-dark); font-size: var(--t-sm); margin-bottom: 0.5rem; }
+  .more { font-size: var(--t-sm); text-align: center; color: var(--mute-dark); }
+  @media (min-width: 1000px) { .layout { grid-template-columns: 1fr 320px; } }
+</style>

@@ -1,0 +1,33 @@
+---
+import Base from '@/layouts/Base.astro';
+import PageHero from '@/components/PageHero.astro';
+import Plans from '@/components/sections/Plans.astro';
+import Compare from '@/components/sections/Compare.astro';
+import Faq from '@/components/sections/Faq.astro';
+import FinalCta from '@/components/sections/FinalCta.astro';
+import { plans } from '@/config/site';
+import { faqNode } from '@/lib/seo/schema';
+
+const crumbs = [{ name: 'Planos de manutenção', href: '/planos-de-manutencao' }];
+const url = new URL('/planos-de-manutencao', Astro.site);
+const items = [
+  { q: 'Vale a pena ter um plano de manutenção de ar-condicionado?', a: 'Se você usa o ar mais de 4 meses por ano, sim. Duas manutenções e uma higienização avulsas já custam mais que o plano Essencial — e o plano ainda dá desconto em reparos e prioridade no atendimento.' },
+  { q: 'Posso cancelar quando quiser?', a: 'Pode. Sem multa. Se você já usou algum serviço, cobramos apenas a diferença entre o valor avulso do que foi feito e o que você pagou.' },
+  { q: 'O plano empresarial inclui PMOC?', a: 'Sim. O plano Empresa inclui elaboração do PMOC com ART, manutenções no cronograma exigido e relatórios prontos para a fiscalização.' },
+];
+const offers = plans.filter((p) => p.priceMonthly).map((p) => ({
+  '@type': 'Offer', name: `Plano ${p.name}`, price: p.priceMonthly! * 12, priceCurrency: 'BRL', description: p.features.join('; '),
+}));
+---
+<Base
+  title="Plano de manutenção de ar-condicionado a partir de R$ 39/mês"
+  description="Assinatura anual de manutenção e higienização de ar-condicionado em São Paulo. Prioridade no atendimento, desconto em reparos e PMOC para empresas. Cancele quando quiser."
+  breadcrumbs={crumbs}
+  schema={[faqNode(items, url), { '@type': 'OfferCatalog', name: 'Planos de manutenção', itemListElement: offers }]}
+>
+  <PageHero eyebrow="Planos" title="Ar-condicionado sempre revisado, <em>sem precisar lembrar</em>." lede="A gente agenda, aparece, revisa, higieniza e manda o relatório. Você só sente o ar limpo." crumbs={crumbs} cta={false} />
+  <Plans headingId="plans-page-title" />
+  <Compare />
+  <Faq items={items} title="Dúvidas sobre os planos" />
+  <FinalCta />
+</Base>

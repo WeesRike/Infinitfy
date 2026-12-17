@@ -1,0 +1,32 @@
+{
+  "name": "zefiro-climatizacao",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Site de alta conversão para empresas de climatização e ar-condicionado — frontend estático ultrarrápido + backend de leads em Node.",
+  "engines": {
+    "node": ">=22.13"
+  },
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "start": "node --disable-warning=ExperimentalWarning server.mjs",
+    "check": "astro check",
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "dependencies": {
+    "@astrojs/node": "^11.2.1",
+    "@astrojs/sitemap": "^3.7.8",
+    "astro": "^7.5.2",
+    "compression": "^1.8.2",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "@types/node": "^26.6.12",
+    "typescript": "^5.9.3",
+    "vitest": "^5.1.2"
+  }
+}

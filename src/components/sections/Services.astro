@@ -1,0 +1,75 @@
+---
+import Icon from '../ui/Icon.astro';
+import { services } from '@/config/site';
+import { formatBRL } from '@/lib/format';
+interface Props { title?: string; headingLevel?: 'h2' | 'h3'; exclude?: string }
+const { title = 'Tudo o que seu ar-condicionado precisa. Com uma única empresa responsável.', exclude } = Astro.props;
+const list = services.filter((s) => s.slug !== exclude);
+---
+<section class="services section" aria-labelledby="svc-title">
+  <div class="wrap">
+    <div class="section-head split">
+      <div>
+        <p class="eyebrow">Serviços</p>
+        <h2 id="svc-title" class="h-section">{title}</h2>
+      </div>
+      <p class="lede">Preço de partida publicado, escopo por escrito e garantia em todos os serviços. Sem “depende”, sem surpresa no final.</p>
+    </div>
+
+    <ol class="list" role="list">
+      {list.map((s, i) => (
+        <li class="item reveal">
+          <a href={`/servicos/${s.slug}`} class="row">
+            <span class="idx num">{String(i + 1).padStart(2, '0')}</span>
+            <span class="ic"><Icon name={s.icon} size={26} /></span>
+            <span class="main">
+              <span class="name">{s.name}</span>
+              <span class="short">{s.short}</span>
+            </span>
+            <span class="price">
+              {s.priceFrom ? (
+                <><small>a partir de</small><strong class="num">{formatBRL(s.priceFrom)}</strong></>
+              ) : (
+                <><small>investimento</small><strong>Sob medida</strong></>
+              )}
+            </span>
+            <span class="go" aria-hidden="true"><Icon name="arrow" /></span>
+          </a>
+        </li>
+      ))}
+    </ol>
+  </div>
+</section>
+
+<style>
+  .list { border-top: 1px solid var(--line); counter-reset: s; }
+  .item { border-bottom: 1px solid var(--line); }
+  .row {
+    display: grid; grid-template-columns: auto 1fr auto; grid-template-areas: 'ic main go' 'ic price go';
+    gap: 0.35rem 1rem; align-items: center; padding: 1.5rem 0.25rem; text-decoration: none; position: relative; isolation: isolate;
+  }
+  .row::before { content: ''; position: absolute; inset: 0 -1rem; z-index: -1; border-radius: var(--r); background: var(--ink); opacity: 0; transform: scaleY(0.6); transition: opacity 0.4s var(--ease), transform 0.5s var(--ease); }
+  .idx { display: none; }
+  .ic { grid-area: ic; align-self: start; width: 52px; height: 52px; border-radius: 14px; display: grid; place-items: center; background: var(--paper-2); color: var(--ink); transition: background 0.4s, color 0.4s; }
+  .main { grid-area: main; display: grid; gap: 0.25rem; }
+  .name { font-family: var(--f-display); font-size: var(--t-xl); font-weight: 600; letter-spacing: -0.035em; line-height: 1.05; }
+  .short { color: var(--mute); font-size: var(--t-sm); line-height: 1.45; max-width: 52ch; }
+  .price { grid-area: price; display: flex; gap: 0.4rem; align-items: baseline; margin-top: 0.4rem; }
+  .price small { font-size: var(--t-xs); color: var(--mute); }
+  .price strong { font-size: var(--t-md); font-weight: 600; }
+  .go { grid-area: go; width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; border: 1px solid var(--line); transition: transform 0.5s var(--ease), background 0.3s, color 0.3s, border-color 0.3s; }
+  @media (hover: hover) {
+    .row:hover::before { opacity: 1; transform: none; }
+    .row:hover { color: var(--paper); }
+    .row:hover .short, .row:hover .price small { color: var(--mute-dark); }
+    .row:hover .ic { background: var(--ice); }
+    .row:hover .go { background: var(--ice); color: var(--ink); border-color: var(--ice); transform: rotate(-45deg); }
+  }
+  @media (min-width: 900px) {
+    .row { grid-template-columns: 3rem 56px 1fr 12rem 48px; grid-template-areas: 'idx ic main price go'; gap: 2rem; padding: 2rem 0.5rem; }
+    .idx { display: block; grid-area: idx; color: var(--mute); font-size: var(--t-sm); }
+    .price { flex-direction: column; gap: 0; margin: 0; align-items: flex-end; }
+    .price strong { font-size: var(--t-lg); }
+    .name { font-size: var(--t-2xl); font-size: clamp(1.75rem, 1rem + 1.6vw, 2.6rem); }
+  }
+</style>

@@ -1,0 +1,156 @@
+---
+import Icon from '../ui/Icon.astro';
+interface Props { standalone?: boolean }
+const { standalone = false } = Astro.props;
+const Tag = standalone ? 'h1' : 'h2';
+---
+<section class="calc section dark grain" aria-labelledby="calc-title" id="calculadora">
+  <div class="wrap grid">
+    <div class="intro">
+      <p class="eyebrow">Calculadora de BTUs</p>
+      <Tag id="calc-title" class="h-section">Quantos BTUs <span class="serif-em">você precisa</span>? Descubra em 10 segundos.</Tag>
+      <p class="lede">Ar pequeno demais trabalha no limite e não gela. Grande demais liga e desliga sem parar e gasta mais. O tamanho certo é o primeiro passo da economia.</p>
+      <p class="formula">Regra usada: 600 BTUs/m² (800 com sol da tarde) + 600 por pessoa extra + 600 por eletrônico. Na visita, confirmamos com a carga térmica real.</p>
+    </div>
+
+    <form class="panel" data-calc novalidate aria-describedby="calc-out">
+      <div class="field">
+        <div class="lbl-row">
+          <label for="c-area"><Icon name="ruler" size={18} /> Tamanho do ambiente</label>
+          <output for="c-area" class="val num" data-out="area">12 m²</output>
+        </div>
+        <input id="c-area" name="area" type="range" min="5" max="80" step="1" value="12" />
+      </div>
+
+      <div class="two">
+        <div class="field">
+          <span class="lbl" id="l-people"><Icon name="users" size={18} /> Pessoas</span>
+          <div class="stepper" role="group" aria-labelledby="l-people">
+            <button type="button" data-dec="people" aria-label="Menos pessoas"><Icon name="minus" size={18} /></button>
+            <input name="people" type="number" inputmode="numeric" min="1" max="20" value="2" aria-labelledby="l-people" />
+            <button type="button" data-inc="people" aria-label="Mais pessoas"><Icon name="plus" size={18} /></button>
+          </div>
+        </div>
+        <div class="field">
+          <span class="lbl" id="l-dev"><Icon name="tv" size={18} /> Eletrônicos</span>
+          <div class="stepper" role="group" aria-labelledby="l-dev">
+            <button type="button" data-dec="devices" aria-label="Menos eletrônicos"><Icon name="minus" size={18} /></button>
+            <input name="devices" type="number" inputmode="numeric" min="0" max="20" value="1" aria-labelledby="l-dev" />
+            <button type="button" data-inc="devices" aria-label="Mais eletrônicos"><Icon name="plus" size={18} /></button>
+          </div>
+        </div>
+      </div>
+
+      <fieldset class="field">
+        <legend class="lbl"><Icon name="sun" size={18} /> Sol no ambiente</legend>
+        <div class="seg">
+          <label><input type="radio" name="sun" value="nenhum" /> <span>Pouco</span></label>
+          <label><input type="radio" name="sun" value="manha" checked /> <span>Manhã</span></label>
+          <label><input type="radio" name="sun" value="tarde" /> <span>Tarde</span></label>
+        </div>
+      </fieldset>
+
+      <div class="result" id="calc-out" aria-live="polite">
+        <p class="r-label">Capacidade recomendada</p>
+        <p class="r-value num"><span data-out="btu">9.000</span> <small>BTUs</small></p>
+        <p class="r-meta" data-out="meta">Instalação a partir de R$ 590 · carga calculada: 8.400 BTU/h</p>
+        <a class="btn btn-ice btn-lg btn-block" href="/orcamento?servico=instalacao-de-ar-condicionado" data-out="cta" data-track="calc_cta">
+          Orçamento para este aparelho <Icon name="arrow" class="arrow" />
+        </a>
+      </div>
+    </form>
+  </div>
+</section>
+
+<style>
+  .calc > .wrap { position: relative; z-index: 1; }
+  .grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 3rem; }
+  .formula { margin-top: 1.5rem; font-size: var(--t-xs); color: var(--mute-dark); max-width: 46ch; padding-left: 1rem; border-left: 2px solid var(--ice); }
+  .panel { padding: 1.5rem; border-radius: var(--r-lg); background: rgb(255 255 255 / 0.05); border: 1px solid var(--line-dark); display: grid; gap: 1.75rem; }
+  .field { border: 0; padding: 0; min-width: 0; }
+  .lbl-row { display: flex; justify-content: space-between; align-items: center; }
+  label, .lbl { display: inline-flex; align-items: center; gap: 0.5rem; font-weight: 600; font-size: var(--t-sm); }
+  label :global(svg), .lbl :global(svg) { color: var(--ice); }
+  .lbl { margin-bottom: 0.75rem; }
+  .val { font-size: var(--t-xl); font-weight: 500; }
+  input[type='range'] { width: 100%; appearance: none; -webkit-appearance: none; height: var(--tap); background: transparent; cursor: pointer; }
+  input[type='range']::-webkit-slider-runnable-track { height: 6px; border-radius: 6px; background: linear-gradient(90deg, var(--ice) var(--p, 10%), rgb(255 255 255 / 0.14) var(--p, 10%)); }
+  input[type='range']::-moz-range-track { height: 6px; border-radius: 6px; background: rgb(255 255 255 / 0.14); }
+  input[type='range']::-moz-range-progress { height: 6px; border-radius: 6px; background: var(--ice); }
+  input[type='range']::-webkit-slider-thumb { -webkit-appearance: none; width: 28px; height: 28px; margin-top: -11px; border-radius: 50%; background: var(--paper); box-shadow: 0 0 0 6px rgb(155 231 255 / 0.25); }
+  input[type='range']::-moz-range-thumb { width: 24px; height: 24px; border: 0; border-radius: 50%; background: var(--paper); box-shadow: 0 0 0 6px rgb(155 231 255 / 0.25); }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+  .stepper { display: grid; grid-template-columns: var(--tap) 1fr var(--tap); align-items: center; border: 1px solid var(--line-dark); border-radius: 999px; overflow: hidden; }
+  .stepper button { height: var(--tap); display: grid; place-items: center; transition: background 0.2s; }
+  .stepper button:hover { background: rgb(255 255 255 / 0.08); }
+  .stepper input { min-width: 0; width: 100%; text-align: center; background: transparent; border: 0; font-family: var(--f-display); font-size: 1.3rem; font-weight: 600; -moz-appearance: textfield; appearance: textfield; }
+  .stepper input::-webkit-inner-spin-button { -webkit-appearance: none; }
+  .seg { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.4rem; padding: 0.3rem; border-radius: 999px; background: rgb(255 255 255 / 0.06); }
+  .seg label { position: relative; justify-content: center; min-height: 42px; border-radius: 999px; cursor: pointer; font-weight: 600; transition: background 0.25s, color 0.25s; }
+  .seg input { position: absolute; opacity: 0; inset: 0; cursor: pointer; }
+  .seg label:has(input:checked) { background: var(--paper); color: var(--ink); }
+  .seg label:has(input:focus-visible) { outline: 2px solid var(--ice); outline-offset: 2px; }
+  .result { padding-top: 1.5rem; border-top: 1px solid var(--line-dark); }
+  .r-label { font-size: var(--t-xs); text-transform: uppercase; letter-spacing: 0.14em; color: var(--mute-dark); font-weight: 600; }
+  .r-value { font-size: clamp(3.2rem, 2rem + 6vw, 5rem); font-weight: 500; line-height: 1; margin: 0.5rem 0; color: var(--frost); }
+  .r-value small { font-size: 0.32em; font-weight: 600; color: var(--ice); letter-spacing: 0; }
+  .r-meta { color: var(--mute-dark); font-size: var(--t-sm); margin-bottom: 1.25rem; }
+  .r-value.bump { animation: bump 0.45s var(--ease-spring); }
+  @keyframes bump { 40% { transform: scale(1.04); } }
+  @media (min-width: 960px) { .grid { grid-template-columns: 1fr 1fr; align-items: start; } .panel { padding: 2rem; } }
+</style>
+
+<script>
+  import { calculateBtu, type BtuInput } from '@/lib/btu';
+  const form = document.querySelector<HTMLFormElement>('[data-calc]');
+  if (form) {
+    const nf = new Intl.NumberFormat('pt-BR');
+    const brl = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL', maximumFractionDigits: 0 });
+    const out = (k: string) => form.querySelector<HTMLElement>(`[data-out="${k}"]`)!;
+    const area = form.elements.namedItem('area') as HTMLInputElement;
+    const valueBox = form.querySelector<HTMLElement>('.r-value')!;
+    let last = 0;
+
+    const run = () => {
+      const fd = new FormData(form);
+      const input: BtuInput = {
+        area: Number(fd.get('area')),
+        people: Number(fd.get('people')),
+        devices: Number(fd.get('devices')),
+        sun: (fd.get('sun') as BtuInput['sun']) ?? 'manha',
+      };
+      const r = calculateBtu(input);
+      out('area').textContent = `${input.area} m²`;
+      area.style.setProperty('--p', `${((input.area - 5) / 75) * 100}%`);
+      const cta = out('cta') as HTMLAnchorElement;
+      if (r.needsProject) {
+        out('btu').textContent = 'Projeto';
+        out('meta').textContent = `Carga de ${nf.format(r.raw)} BTU/h: acima de um split comum. Vamos dimensionar um sistema sob medida.`;
+        cta.href = `/orcamento?servico=climatizacao-comercial-vrf&btu=${r.raw}`;
+      } else {
+        out('btu').textContent = nf.format(r.recommended!);
+        out('meta').textContent = `Instalação a partir de ${brl.format(r.installFrom!)} · carga calculada: ${nf.format(r.raw)} BTU/h`;
+        cta.href = `/orcamento?servico=instalacao-de-ar-condicionado&btu=${r.recommended}`;
+      }
+      if (r.recommended !== last) {
+        last = r.recommended ?? -1;
+        valueBox.classList.remove('bump');
+        void valueBox.offsetWidth;
+        valueBox.classList.add('bump');
+      }
+    };
+
+    form.addEventListener('input', run);
+    form.addEventListener('submit', (e) => e.preventDefault());
+    form.querySelectorAll<HTMLButtonElement>('[data-inc],[data-dec]').forEach((b) =>
+      b.addEventListener('click', () => {
+        const name = b.dataset.inc ?? b.dataset.dec!;
+        const el = form.elements.namedItem(name) as HTMLInputElement;
+        const next = Number(el.value) + (b.dataset.inc ? 1 : -1);
+        el.value = String(Math.min(Number(el.max), Math.max(Number(el.min), next)));
+        run();
+      }),
+    );
+    run();
+  }
+</script>

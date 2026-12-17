@@ -1,0 +1,140 @@
+---
+import Icon from '../ui/Icon.astro';
+import { proof, contact } from '@/config/site';
+import { whatsappLink } from '@/lib/format';
+---
+<section class="hero dark grain" aria-labelledby="hero-title">
+  <canvas class="flow" data-flow aria-hidden="true"></canvas>
+  <div class="glow" aria-hidden="true"></div>
+
+  <div class="wrap inner">
+    <div class="copy">
+      <h1 id="hero-title">
+        <span class="kicker">Ar-condicionado em {contact.address.city}: instalação, manutenção e higienização</span>
+        <span class="display">Deixe o <span class="hot">verão</span> do lado de fora.</span>
+      </h1>
+      <p class="lede">
+        Técnicos próprios, preço fechado antes de começar e garantia de {proof.warrantyMonths} meses por escrito.
+        Você liga o ar — e esquece que ele existe.
+      </p>
+      <div class="ctas">
+        <a class="btn btn-ice btn-lg" href="/orcamento" data-track="quote_hero">Orçamento grátis em 60s <Icon name="arrow" class="arrow" /></a>
+        <a class="btn btn-ghost btn-lg" href={whatsappLink()} target="_blank" rel="noopener" data-track="whatsapp_hero"><Icon name="whatsapp" /> Falar agora</a>
+      </div>
+      <ul class="proof" role="list">
+        <li><span class="stars" aria-hidden="true">★★★★★</span> <strong>{proof.googleRating.toLocaleString('pt-BR')}</strong> no Google · {proof.googleReviews} avaliações</li>
+        <li><Icon name="clock" size={18} /> Técnico em até {proof.responseHours}h úteis</li>
+        <li><Icon name="shield" size={18} /> {proof.warrantyMonths} meses de garantia</li>
+      </ul>
+    </div>
+
+    <figure class="device" aria-label="Painel de temperatura: de 34 graus lá fora para 23 graus dentro de casa">
+      <div class="lcd">
+        <div class="row top">
+          <span class="mode"><span class="dot pulse"></span> Modo conforto</span>
+          <span class="out">Lá fora <b class="num">34°</b></span>
+        </div>
+        <div class="temp num" aria-hidden="true"><span data-count-from="34" data-count-to="23">23</span><sup>°C</sup></div>
+        <p class="caption">Sua casa, depois da Zéfiro.</p>
+        <ul class="feat" role="list">
+          <li><Icon name="wind" size={16} /> Silencioso</li>
+          <li><Icon name="sparkle" size={16} /> Ar higienizado</li>
+          <li><Icon name="leaf" size={16} /> Inverter</li>
+        </ul>
+      </div>
+      <figcaption class="sr-only">De 34 °C para 23 °C.</figcaption>
+    </figure>
+  </div>
+
+  <a href="#termostato" class="scroll" aria-label="Rolar para a próxima seção"><Icon name="arrow-down" size={18} /></a>
+</section>
+
+<style>
+  .hero {
+    position: relative; min-height: 100svh; display: grid; align-items: end; overflow: hidden; isolation: isolate;
+    padding: calc(68px + env(safe-area-inset-top) + 2.5rem) 0 clamp(3rem, 8vw, 6rem);
+    background:
+      radial-gradient(120% 80% at 85% 0%, rgb(95 208 245 / 0.18), transparent 60%),
+      radial-gradient(90% 70% at 0% 100%, rgb(255 107 61 / 0.14), transparent 60%),
+      var(--ink);
+  }
+  .flow { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; opacity: 0.9; }
+  .glow {
+    position: absolute; z-index: -1; width: 70vmax; height: 70vmax; right: -25vmax; top: -30vmax; border-radius: 50%;
+    background: radial-gradient(circle, rgb(155 231 255 / 0.22), transparent 62%);
+    filter: blur(20px); animation: breathe 9s ease-in-out infinite;
+  }
+  @keyframes breathe { 50% { transform: scale(1.08) translate(-2%, 3%); opacity: 0.8; } }
+
+  .inner { display: grid; gap: clamp(2.5rem, 5vw, 4rem); position: relative; z-index: 1; }
+  h1 { display: grid; gap: 1.25rem; font-weight: inherit; }
+  .kicker { font-family: var(--f-body); font-size: var(--t-xs); font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--mute-dark); letter-spacing: 0.1em; line-height: 1.5; max-width: 40ch; }
+  .display { font-family: var(--f-display); font-size: var(--t-3xl); font-weight: 600; line-height: 0.94; letter-spacing: -0.05em; max-width: 11ch; }
+  .hot {
+    background: linear-gradient(100deg, var(--heat), var(--heat-2) 40%, var(--ice) 60%, var(--ice-2));
+    background-size: 260% 100%; background-position: 0 0;
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+    animation: cool 3.2s 0.6s var(--ease) forwards;
+  }
+  @keyframes cool { to { background-position: 100% 0; } }
+  .lede { margin-top: 1.5rem; color: rgb(242 246 248 / 0.78); }
+  .ctas { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 2rem; }
+  .ctas .btn { flex: 1 1 auto; }
+  .proof { display: flex; flex-wrap: wrap; gap: 0.6rem 1.5rem; margin-top: 2rem; font-size: var(--t-sm); color: rgb(242 246 248 / 0.75); }
+  .proof li { display: inline-flex; align-items: center; gap: 0.45rem; }
+  .proof :global(svg) { color: var(--ice); }
+  .stars { color: #ffc94d; letter-spacing: 0.05em; font-size: 0.85em; }
+  .proof strong { color: var(--paper); }
+
+  /* "Visor" de ar-condicionado — o objeto-assinatura da marca */
+  .device { justify-self: stretch; }
+  .lcd {
+    position: relative; padding: 1.4rem 1.5rem 1.5rem; border-radius: var(--r-lg);
+    background: linear-gradient(160deg, rgb(255 255 255 / 0.1), rgb(255 255 255 / 0.03));
+    border: 1px solid rgb(255 255 255 / 0.12);
+    backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.15), 0 40px 80px -30px rgb(0 0 0 / 0.6);
+  }
+  .row { display: flex; justify-content: space-between; align-items: center; font-size: var(--t-xs); color: var(--mute-dark); font-weight: 600; letter-spacing: 0.04em; }
+  .mode { display: inline-flex; align-items: center; gap: 0.5rem; }
+  .out b { color: var(--heat); font-weight: 600; margin-left: 0.25rem; font-size: 1rem; }
+  .temp { font-size: clamp(6rem, 3rem + 16vw, 10.5rem); line-height: 0.85; font-weight: 300; margin: 1.25rem 0 0.5rem; color: var(--frost); display: flex; align-items: flex-start; text-shadow: 0 0 60px rgb(155 231 255 / 0.45); }
+  .temp sup { font-size: 0.24em; font-weight: 500; margin: 0.4em 0 0 0.25em; color: var(--ice); letter-spacing: 0; }
+  .caption { font-family: var(--f-display); font-size: var(--t-lg); letter-spacing: -0.02em; }
+  .feat { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 1.25rem; }
+  .feat li { display: inline-flex; gap: 0.35rem; align-items: center; padding: 0.4rem 0.7rem; border-radius: 999px; background: rgb(255 255 255 / 0.06); border: 1px solid rgb(255 255 255 / 0.08); font-size: var(--t-xs); font-weight: 600; }
+  .feat :global(svg) { color: var(--ice); }
+
+  .scroll { position: absolute; left: 50%; bottom: 1.25rem; translate: -50% 0; z-index: 1; width: 44px; height: 44px; display: none; place-items: center; border-radius: 50%; border: 1px solid rgb(255 255 255 / 0.18); color: var(--paper); animation: bob 2.4s ease-in-out infinite; }
+  @keyframes bob { 50% { transform: translateY(6px); } }
+
+  @media (min-width: 960px) {
+    .hero { align-items: center; }
+    .inner { grid-template-columns: 1.35fr 1fr; align-items: end; }
+    .ctas .btn { flex: 0 0 auto; }
+    .scroll { display: grid; }
+    .device { margin-bottom: 0.5rem; }
+  }
+  @media (prefers-reduced-motion: reduce) { .hot { background-position: 100% 0; animation: none; } }
+</style>
+
+<script>
+  import { startFlow } from '@/scripts/flow';
+  const canvas = document.querySelector<HTMLCanvasElement>('[data-flow]');
+  if (canvas) startFlow(canvas);
+
+  // Contagem 34° → 23° no visor
+  const el = document.querySelector<HTMLElement>('[data-count-from]');
+  if (el && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const from = Number(el.dataset.countFrom), to = Number(el.dataset.countTo);
+    const t0 = performance.now() + 500, dur = 2600;
+    el.textContent = String(from);
+    const tick = (t: number) => {
+      const p = Math.min(1, Math.max(0, (t - t0) / dur));
+      const eased = 1 - Math.pow(1 - p, 4);
+      el.textContent = String(Math.round(from + (to - from) * eased));
+      if (p < 1) requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  }
+</script>

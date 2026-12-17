@@ -1,0 +1,37 @@
+---
+import { testimonials, proof, contact } from '@/config/site';
+---
+<section class="testi section" aria-labelledby="testi-title">
+  <div class="wrap">
+    <div class="section-head split">
+      <div>
+        <p class="eyebrow">Quem já sentiu a diferença</p>
+        <h2 id="testi-title" class="h-section">{proof.googleRating.toLocaleString('pt-BR')} estrelas não se compram. <span class="serif-em">Se conquistam.</span></h2>
+      </div>
+      <p class="lede">{proof.googleReviews} avaliações reais no Google. <a href={contact.social.google} target="_blank" rel="noopener">Leia todas</a>.</p>
+    </div>
+    <ul class="track" role="list">
+      {testimonials.map((t) => (
+        <li class="card">
+          <blockquote>
+            <p class="stars" aria-label="5 de 5 estrelas">★★★★★</p>
+            <p class="quote">“{t.quote}”</p>
+            <footer><strong>{t.name}</strong><span>{t.context}</span></footer>
+          </blockquote>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
+<style>
+  .track { display: grid; grid-auto-flow: column; grid-auto-columns: min(86%, 400px); gap: 1rem; overflow-x: auto; scroll-snap-type: x mandatory; padding: 0.5rem var(--gutter) 1.5rem; margin-inline: calc(-1 * var(--gutter)); scrollbar-width: none; overscroll-behavior-x: contain; }
+  .track::-webkit-scrollbar { display: none; }
+  .card { scroll-snap-align: center; }
+  blockquote { height: 100%; display: flex; flex-direction: column; padding: 1.75rem; border-radius: var(--r-lg); background: #fff; border: 1px solid var(--line); box-shadow: var(--shadow); }
+  .stars { color: #f5a400; letter-spacing: 0.1em; }
+  .quote { font-family: var(--f-display); font-size: var(--t-lg); line-height: 1.35; letter-spacing: -0.02em; margin: 1rem 0 1.75rem; flex: 1; }
+  footer { display: grid; gap: 0.15rem; font-size: var(--t-sm); }
+  footer span { color: var(--mute); }
+  .lede a { color: var(--ink); text-decoration-color: var(--ice-2); text-decoration-thickness: 2px; }
+  @media (min-width: 1100px) { .track { grid-auto-flow: row; grid-template-columns: repeat(4, 1fr); overflow: visible; padding-inline: 0; margin-inline: 0; } }
+</style>

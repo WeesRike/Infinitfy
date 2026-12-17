@@ -1,0 +1,48 @@
+---
+import Base from '@/layouts/Base.astro';
+import BtuCalculator from '@/components/sections/BtuCalculator.astro';
+import Faq from '@/components/sections/Faq.astro';
+import FinalCta from '@/components/sections/FinalCta.astro';
+import { COMMERCIAL_SIZES } from '@/lib/btu';
+import { faqNode } from '@/lib/seo/schema';
+import { formatNumber } from '@/lib/format';
+
+const url = new URL('/calculadora-de-btus', Astro.site);
+const items = [
+  { q: 'Quantos BTUs para um quarto de 12 m²?', a: 'Sem sol da tarde, um quarto de 12 m² com 2 pessoas e uma TV pede cerca de 8.400 BTU/h — ou seja, um aparelho de 9.000 BTUs. Com sol da tarde, suba para 12.000 BTUs.' },
+  { q: 'Quantos BTUs para uma sala de 20 m²?', a: 'Uma sala de 20 m² com 3 pessoas e 2 eletrônicos, sem sol da tarde, precisa de aproximadamente 14.400 BTU/h: escolha um aparelho de 18.000 BTUs.' },
+  { q: 'É melhor sobrar ou faltar BTU?', a: 'Nenhum dos dois. Faltando, o aparelho trabalha no limite e não gela. Sobrando, ele liga e desliga o tempo todo, gasta mais e não desumidifica direito. Inverter bem dimensionado é o ideal.' },
+];
+const rows = [9, 12, 15, 20, 25, 30].map((m) => ({ m, btu: COMMERCIAL_SIZES.find((s) => s >= m * 600 + 600 + 600) ?? 0, btuSun: COMMERCIAL_SIZES.find((s) => s >= m * 800 + 600 + 600) ?? 0 }));
+---
+<Base
+  title="Calculadora de BTUs: qual ar-condicionado comprar para seu ambiente"
+  description="Calcule em 10 segundos quantos BTUs seu ar-condicionado precisa pela área, pessoas, eletrônicos e sol. Tabela de BTUs por m² e preço de instalação."
+  breadcrumbs={[{ name: 'Calculadora de BTUs', href: '/calculadora-de-btus' }]}
+  schema={[
+    faqNode(items, url),
+    { '@type': 'WebApplication', name: 'Calculadora de BTUs', applicationCategory: 'UtilitiesApplication', operatingSystem: 'Web', offers: { '@type': 'Offer', price: 0, priceCurrency: 'BRL' }, url: url.href },
+  ]}
+>
+  <div class="spacer dark"></div>
+  <BtuCalculator standalone />
+  <section class="section">
+    <div class="wrap">
+      <p class="eyebrow">Tabela rápida</p>
+      <h2 class="h-section">BTUs por metro quadrado</h2>
+      <div class="prose tbl">
+        <table>
+          <thead><tr><th>Área</th><th>Sem sol da tarde</th><th>Com sol da tarde</th></tr></thead>
+          <tbody>{rows.map((r) => <tr><td>{r.m} m²</td><td>{formatNumber(r.btu)} BTUs</td><td>{formatNumber(r.btuSun)} BTUs</td></tr>)}</tbody>
+        </table>
+        <p>Considerando 2 pessoas e 1 eletrônico. Para ambientes comerciais, cozinhas e salas com muitas janelas, peça uma visita técnica — o cálculo de carga térmica real evita erro caro.</p>
+      </div>
+    </div>
+  </section>
+  <Faq items={items} title="Dúvidas sobre BTUs" />
+  <FinalCta />
+</Base>
+<style>
+  .spacer { height: calc(68px + env(safe-area-inset-top)); }
+  .tbl { margin-top: 2rem; max-width: 720px; }
+</style>

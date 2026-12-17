@@ -1,0 +1,60 @@
+---
+import Icon from '../ui/Icon.astro';
+const rows = [
+  ['Preço', 'Combinado de boca — e muda no final', 'Fechado por escrito antes de começar'],
+  ['Instalação', '“Purga” com gás, que anula a garantia do fabricante', 'Vácuo com bomba e vacuômetro, como o fabricante exige'],
+  ['Equipe', 'Quem estiver disponível no dia', 'Técnicos próprios, CLT, com NR-10 e NR-35'],
+  ['Diagnóstico', 'Coloca gás e torce para resolver', 'Acha o vazamento antes de qualquer recarga'],
+  ['Sua casa', 'Pó de furadeira no sofá', 'Móveis protegidos e limpeza ao final'],
+  ['Garantia', 'Se você conseguir achar o número dele', '12 meses, por escrito, no seu WhatsApp'],
+  ['Depois', 'Silêncio', 'Relatório com fotos e lembrete da próxima manutenção'],
+];
+---
+<section class="compare section" aria-labelledby="cmp-title">
+  <div class="wrap">
+    <div class="section-head split">
+      <div>
+        <p class="eyebrow">Por que não o mais barato</p>
+        <h2 id="cmp-title" class="h-section">O barato que sai caro tem endereço: <span class="serif-em">o compressor</span>.</h2>
+      </div>
+      <p class="lede">Trocar um compressor pode custar quase o preço de um aparelho novo. A diferença entre o técnico qualquer e o técnico certo aparece seis meses depois — na sua conta.</p>
+    </div>
+
+    <div class="table reveal" role="table" aria-label="Comparação entre técnico avulso e Zéfiro">
+      <div class="head" role="row">
+        <span role="columnheader"><span class="sr-only">Critério</span></span>
+        <span role="columnheader" class="them">Técnico avulso</span>
+        <span role="columnheader" class="us">Zéfiro</span>
+      </div>
+      {rows.map(([k, them, us]) => (
+        <div class="tr" role="row">
+          <span class="k" role="rowheader">{k}</span>
+          <span class="them" role="cell"><Icon name="x" size={18} /> {them}</span>
+          <span class="us" role="cell"><Icon name="check" size={18} /> {us}</span>
+        </div>
+      ))}
+    </div>
+  </div>
+</section>
+<style>
+  .table { border-radius: var(--r-lg); overflow: hidden; border: 1px solid var(--line); background: #fff; box-shadow: var(--shadow); }
+  .head, .tr { display: grid; grid-template-columns: 1fr 1fr; }
+  .head { position: sticky; top: 68px; z-index: 2; }
+  .head > span { padding: 1rem 1.1rem; font-weight: 650; font-size: var(--t-sm); }
+  .head > span:first-child { display: none; }
+  .head .them { background: var(--paper-2); color: var(--mute); }
+  .head .us { background: var(--ink); color: var(--paper); }
+  .tr { border-top: 1px solid var(--line); }
+  .k { grid-column: 1 / -1; padding: 0.9rem 1.1rem 0; font-size: var(--t-xs); text-transform: uppercase; letter-spacing: 0.12em; font-weight: 650; color: var(--mute); }
+  .tr .them, .tr .us { display: flex; gap: 0.5rem; align-items: flex-start; padding: 0.5rem 1.1rem 1rem; font-size: var(--t-sm); line-height: 1.45; }
+  .tr .them { color: var(--mute); }
+  .tr .them :global(svg) { color: #d0563a; flex: none; margin-top: 2px; }
+  .tr .us { font-weight: 550; background: rgb(155 231 255 / 0.14); }
+  .tr .us :global(svg) { color: #0a8f5a; flex: none; margin-top: 2px; }
+  @media (min-width: 800px) {
+    .head, .tr { grid-template-columns: 11rem 1fr 1fr; }
+    .head > span:first-child { display: block; background: var(--paper-2); }
+    .k { grid-column: auto; padding: 1.25rem 1.25rem; align-self: center; }
+    .tr .them, .tr .us { padding: 1.25rem; font-size: var(--t-md); }
+  }
+</style>

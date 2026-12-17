@@ -1,0 +1,70 @@
+---
+import Icon from '../ui/Icon.astro';
+import { plans } from '@/config/site';
+import { whatsappLink } from '@/lib/format';
+interface Props { headingId?: string }
+const { headingId = 'plans-title' } = Astro.props;
+---
+<section class="plans section" aria-labelledby={headingId} id="planos">
+  <div class="wrap">
+    <div class="section-head">
+      <p class="eyebrow">Planos de manutenção</p>
+      <h2 id={headingId} class="h-section">Pare de lembrar do ar-condicionado <span class="serif-em">só quando ele quebra</span>.</h2>
+      <p class="lede">Assinatura anual com manutenção, higienização e prioridade no atendimento. Custa menos que um conserto — e evita quase todos.</p>
+    </div>
+
+    <ul class="cards" role="list">
+      {plans.map((p) => (
+        <li class:list={['card reveal', { hi: p.highlight }]}>
+          {'badge' in p && p.badge && <span class="badge">{p.badge}</span>}
+          <h3>{p.name}</h3>
+          <p class="pitch">{p.pitch}</p>
+          <p class="price">
+            {p.priceMonthly ? (
+              <><small>R$</small><span class="num">{p.priceMonthly}</span><small>/mês</small></>
+            ) : (
+              <span class="custom">Sob medida</span>
+            )}
+          </p>
+          <p class="billed">{p.billed}</p>
+          <ul role="list" class="feats">
+            {p.features.map((f) => <li><Icon name="check" size={18} /> {f}</li>)}
+          </ul>
+          <a
+            class:list={['btn btn-block', p.highlight ? 'btn-ice' : 'btn-ghost']}
+            href={whatsappLink(`Olá! Quero saber mais sobre o plano ${p.name} de manutenção.`)}
+            target="_blank"
+            rel="noopener"
+            data-track={`plan_${p.id}`}
+          >{p.cta} <Icon name="arrow" class="arrow" /></a>
+        </li>
+      ))}
+    </ul>
+    <p class="note"><Icon name="shield" size={18} /> Cancele quando quiser. Sem multa, sem letra miúda.</p>
+  </div>
+</section>
+<style>
+  .cards { display: grid; gap: 1rem; }
+  .card { position: relative; display: flex; flex-direction: column; padding: 2rem 1.5rem 1.5rem; border-radius: var(--r-lg); background: #fff; border: 1px solid var(--line); box-shadow: var(--shadow); }
+  .card.hi { background: var(--ink); color: var(--paper); border-color: var(--ink); order: -1; box-shadow: 0 30px 80px -30px rgb(6 16 27 / 0.6); }
+  .badge { position: absolute; top: 1.25rem; right: 1.25rem; padding: 0.3rem 0.7rem; border-radius: 999px; background: var(--ice); color: var(--ink); font-size: var(--t-xs); font-weight: 700; }
+  h3 { font-size: var(--t-xl); letter-spacing: -0.03em; }
+  .pitch { color: var(--mute); font-size: var(--t-sm); margin-top: 0.35rem; }
+  .hi .pitch, .hi .billed { color: var(--mute-dark); }
+  .price { display: flex; align-items: baseline; gap: 0.25rem; margin-top: 1.75rem; }
+  .price .num { font-size: clamp(3rem, 2rem + 3vw, 4rem); font-weight: 500; line-height: 1; }
+  .price small { font-size: var(--t-sm); font-weight: 600; color: var(--mute); }
+  .hi .price small { color: var(--mute-dark); }
+  .custom { font-family: var(--f-display); font-size: clamp(2rem, 1.5rem + 2vw, 2.6rem); letter-spacing: -0.04em; line-height: 1.2; }
+  .billed { font-size: var(--t-xs); color: var(--mute); margin-top: 0.4rem; }
+  .feats { display: grid; gap: 0.7rem; margin: 1.75rem 0 2rem; font-size: var(--t-sm); flex: 1; }
+  .feats li { display: flex; gap: 0.6rem; align-items: flex-start; line-height: 1.45; }
+  .feats :global(svg) { flex: none; color: #0a8f5a; margin-top: 1px; }
+  .hi .feats :global(svg) { color: var(--ice); }
+  .hi .btn-ghost { border-color: rgb(255 255 255 / 0.25); }
+  .note { display: flex; justify-content: center; align-items: center; gap: 0.5rem; margin-top: 2rem; font-size: var(--t-sm); color: var(--mute); text-align: center; }
+  @media (min-width: 960px) {
+    .cards { grid-template-columns: 1fr 1.08fr 1fr; align-items: stretch; }
+    .card.hi { order: 0; transform: translateY(-14px); }
+  }
+</style>

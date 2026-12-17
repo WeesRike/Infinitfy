@@ -1,0 +1,196 @@
+---
+/**
+ * Termostato interativo: o visitante "sente" a diferença entre 34° e 23°.
+ * Engajamento → tempo na página → memória de marca. Acessível via <input type=range>.
+ */
+const states = [
+  { min: 30, title: 'Insuportável.', body: 'Noite em claro, lençol grudando e o ventilador só espalhando ar quente pela casa.' },
+  { min: 27, title: 'Abafado.', body: 'Dá pra aguentar — mas ninguém rende. Nem você, nem sua equipe, nem o seu sono.' },
+  { min: 25, title: 'Quase lá.', body: 'É aqui que um aparelho mal dimensionado empaca: trabalhando no máximo, gastando mais e sem entregar conforto.' },
+  { min: 22, title: 'Perfeito.', body: 'A faixa de conforto da norma técnica (NBR 16401). Silencioso, ar limpo — e o inverter quase sem esforço.' },
+  { min: 0, title: 'Gelado demais.', body: 'Choque térmico, garganta seca e cada grau a menos pesando na conta de luz. Conforto não é frio: é equilíbrio.' },
+];
+const MIN = 18, MAX = 34, START = 31;
+// arco de 270°: começa em 135° (canto inferior esquerdo)
+const R = 120, C = 150;
+const polar = (deg: number) => {
+  const a = ((deg - 90) * Math.PI) / 180;
+  return [C + R * Math.cos(a), C + R * Math.sin(a)];
+};
+const [sx, sy] = polar(-135);
+const [ex, ey] = polar(135);
+const arc = `M ${sx} ${sy} A ${R} ${R} 0 1 1 ${ex} ${ey}`;
+---
+<section id="termostato" class="thermo dark section" aria-labelledby="thermo-title" data-thermo data-min={MIN} data-max={MAX} data-states={JSON.stringify(states)}>
+  <div class="bg hot" aria-hidden="true"></div>
+  <div class="bg cold" aria-hidden="true"></div>
+
+  <div class="wrap grid">
+    <div class="text">
+      <p class="eyebrow">Experimente</p>
+      <h2 id="thermo-title" class="h-section">Arraste. Sinta a diferença de um ar <span class="serif-em">bem instalado</span>.</h2>
+      <div class="state" aria-live="polite">
+        <p class="state-title" data-state-title>{states[0]!.title}</p>
+        <p class="state-body" data-state-body>{states[0]!.body}</p>
+      </div>
+    </div>
+
+    <div class="dial-wrap">
+      <svg class="dial" viewBox="0 0 300 300" data-dial aria-hidden="true">
+        <defs>
+          <linearGradient id="g-temp" x1="0" y1="1" x2="1" y2="0">
+            <stop offset="0" stop-color="#9be7ff" />
+            <stop offset="0.55" stop-color="#ffd27a" />
+            <stop offset="1" stop-color="#ff6b3d" />
+          </linearGradient>
+        </defs>
+        {Array.from({ length: 49 }, (_, i) => {
+          const deg = -135 + (270 / 48) * i;
+          const a = ((deg - 90) * Math.PI) / 180;
+          const r1 = 140, r2 = i % 6 === 0 ? 131 : 135;
+          return <line class="tick" x1={C + r1 * Math.cos(a)} y1={C + r1 * Math.sin(a)} x2={C + r2 * Math.cos(a)} y2={C + r2 * Math.sin(a)} />;
+        })}
+        <path class="track" d={arc} />
+        <path class="fill" d={arc} pathLength="100" data-fill />
+        <circle class="knob" r="13" cx={sx} cy={sy} data-knob />
+      </svg>
+      <div class="readout" aria-hidden="true">
+        <span class="num value" data-value>{START}</span><span class="deg">°C</span>
+        <span class="label" data-label>dentro de casa</span>
+      </div>
+
+      <div class="control">
+        <button class="step" type="button" data-step="-1" aria-label="Diminuir 1 grau">−</button>
+        <label class="sr-only" for="temp">Temperatura do ambiente em graus Celsius</label>
+        <input id="temp" type="range" min={MIN} max={MAX} step="1" value={START} data-range />
+        <button class="step" type="button" data-step="1" aria-label="Aumentar 1 grau">+</button>
+      </div>
+      <p class="hint">Gire o termostato ou use o controle</p>
+    </div>
+  </div>
+</section>
+
+<style>
+  .thermo { overflow: hidden; isolation: isolate; --k: 0.8; }
+  .bg { position: absolute; inset: 0; z-index: -1; transition: opacity 0.6s var(--ease); pointer-events: none; }
+  .bg.hot { opacity: var(--k); background: radial-gradient(80% 70% at 75% 50%, rgb(255 107 61 / 0.42), transparent 70%), radial-gradient(60% 60% at 10% 100%, rgb(255 181 71 / 0.22), transparent 70%); }
+  .bg.cold { opacity: calc(1 - var(--k)); background: radial-gradient(80% 70% at 75% 50%, rgb(95 208 245 / 0.36), transparent 70%), radial-gradient(60% 60% at 0% 0%, rgb(155 231 255 / 0.2), transparent 70%); }
+
+  .grid { display: grid; gap: 3rem; align-items: center; }
+  .state { margin-top: 2rem; min-height: 9.5rem; }
+  .state-title { font-family: var(--f-display); font-size: var(--t-xl); letter-spacing: -0.03em; font-weight: 600; }
+  .state-body { color: var(--mute-dark); font-size: var(--t-lg); line-height: 1.5; margin-top: 0.5rem; max-width: 40ch; }
+  .state.swap .state-title, .state.swap .state-body { animation: swap 0.5s var(--ease); }
+  @keyframes swap { from { opacity: 0; transform: translateY(8px); } }
+
+  .dial-wrap { position: relative; width: min(100%, 420px); justify-self: center; }
+  .dial { width: 100%; height: auto; touch-action: none; cursor: grab; user-select: none; -webkit-user-select: none; overflow: visible; }
+  .dial:active { cursor: grabbing; }
+  .tick { stroke: rgb(255 255 255 / 0.22); stroke-width: 1.5; stroke-linecap: round; }
+  .track { fill: none; stroke: rgb(255 255 255 / 0.08); stroke-width: 18; stroke-linecap: round; }
+  .fill { fill: none; stroke: url(#g-temp); stroke-width: 18; stroke-linecap: round; stroke-dasharray: 100; stroke-dashoffset: 20; filter: drop-shadow(0 0 12px rgb(255 255 255 / 0.25)); }
+  .knob { fill: var(--paper); stroke: var(--ink); stroke-width: 4; filter: drop-shadow(0 4px 10px rgb(0 0 0 / 0.5)); transition: r 0.2s var(--ease-spring); }
+  .dial:active .knob { r: 16; }
+  .readout { position: absolute; left: 0; right: 0; top: 0; aspect-ratio: 1; display: grid; place-content: center; text-align: center; pointer-events: none; }
+  .value { font-size: clamp(5rem, 22vw, 7.5rem); line-height: 0.9; font-weight: 300; }
+  .deg { position: absolute; top: 34%; right: 22%; font-size: 1.2rem; color: var(--mute-dark); font-weight: 600; }
+  .label { display: block; margin-top: 0.5rem; font-size: var(--t-xs); text-transform: uppercase; letter-spacing: 0.14em; color: var(--mute-dark); font-weight: 600; }
+
+  .control { display: flex; align-items: center; gap: 0.75rem; margin-top: 0.5rem; }
+  .step { flex: none; width: var(--tap); height: var(--tap); border-radius: 50%; border: 1px solid rgb(255 255 255 / 0.2); font-size: 1.4rem; line-height: 1; display: grid; place-items: center; transition: background 0.2s; }
+  .step:hover { background: rgb(255 255 255 / 0.08); }
+  input[type='range'] { flex: 1; appearance: none; -webkit-appearance: none; height: var(--tap); background: transparent; cursor: pointer; }
+  input[type='range']::-webkit-slider-runnable-track { height: 6px; border-radius: 6px; background: linear-gradient(90deg, #9be7ff, #ffd27a, #ff6b3d); }
+  input[type='range']::-moz-range-track { height: 6px; border-radius: 6px; background: linear-gradient(90deg, #9be7ff, #ffd27a, #ff6b3d); }
+  input[type='range']::-webkit-slider-thumb { -webkit-appearance: none; width: 26px; height: 26px; margin-top: -10px; border-radius: 50%; background: var(--paper); border: 4px solid var(--ink); box-shadow: 0 2px 8px rgb(0 0 0 / 0.4); }
+  input[type='range']::-moz-range-thumb { width: 18px; height: 18px; border-radius: 50%; background: var(--paper); border: 4px solid var(--ink); }
+  .hint { text-align: center; font-size: var(--t-xs); color: var(--mute-dark); margin-top: 0.5rem; }
+
+  @media (min-width: 900px) { .grid { grid-template-columns: 1fr 1fr; } }
+</style>
+
+<script>
+  type State = { min: number; title: string; body: string };
+  const root = document.querySelector<HTMLElement>('[data-thermo]');
+  if (root) {
+    const MIN = Number(root.dataset.min), MAX = Number(root.dataset.max);
+    const states = JSON.parse(root.dataset.states!) as State[];
+    const dial = root.querySelector<SVGSVGElement>('[data-dial]')!;
+    const knob = root.querySelector<SVGCircleElement>('[data-knob]')!;
+    const fill = root.querySelector<SVGPathElement>('[data-fill]')!;
+    const range = root.querySelector<HTMLInputElement>('[data-range]')!;
+    const valueEl = root.querySelector<HTMLElement>('[data-value]')!;
+    const stateBox = root.querySelector<HTMLElement>('.state')!;
+    const titleEl = root.querySelector<HTMLElement>('[data-state-title]')!;
+    const bodyEl = root.querySelector<HTMLElement>('[data-state-body]')!;
+    const C = 150, R = 120;
+    let current = -1;
+    let lastState: State | null = null;
+
+    const set = (temp: number, vibrate = false) => {
+      const t = Math.round(Math.min(MAX, Math.max(MIN, temp)));
+      if (t === current) return;
+      current = t;
+      const k = (t - MIN) / (MAX - MIN);
+      const deg = -135 + 270 * k;
+      const a = ((deg - 90) * Math.PI) / 180;
+      knob.setAttribute('cx', String(C + R * Math.cos(a)));
+      knob.setAttribute('cy', String(C + R * Math.sin(a)));
+      fill.style.strokeDashoffset = String(100 - k * 100);
+      root.style.setProperty('--k', String(k));
+      valueEl.textContent = String(t);
+      range.value = String(t);
+      const s = states.find((x) => t >= x.min)!;
+      if (s !== lastState) {
+        lastState = s;
+        titleEl.textContent = s.title;
+        bodyEl.textContent = s.body;
+        stateBox.classList.remove('swap');
+        void stateBox.offsetWidth;
+        stateBox.classList.add('swap');
+      }
+      if (vibrate && 'vibrate' in navigator) navigator.vibrate?.(4);
+    };
+
+    const fromPointer = (e: PointerEvent) => {
+      const r = dial.getBoundingClientRect();
+      const x = e.clientX - (r.left + r.width / 2);
+      const y = e.clientY - (r.top + r.height / 2);
+      let deg = (Math.atan2(y, x) * 180) / Math.PI + 90; // 0 = topo
+      if (deg > 180) deg -= 360;
+      deg = Math.max(-135, Math.min(135, deg));
+      set(MIN + ((deg + 135) / 270) * (MAX - MIN), true);
+    };
+
+    dial.addEventListener('pointerdown', (e) => {
+      dial.setPointerCapture(e.pointerId);
+      fromPointer(e);
+    });
+    dial.addEventListener('pointermove', (e) => {
+      if (dial.hasPointerCapture(e.pointerId)) fromPointer(e);
+    });
+    range.addEventListener('input', () => set(Number(range.value)));
+    root.querySelectorAll<HTMLButtonElement>('[data-step]').forEach((b) =>
+      b.addEventListener('click', () => set(current + Number(b.dataset.step), true)),
+    );
+
+    set(Number(range.value));
+
+    // Demonstração automática: ao entrar na tela, "esfria" de 31° até 23°
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let touched = false;
+    ['pointerdown', 'keydown', 'input'].forEach((ev) => root.addEventListener(ev, () => (touched = true), { once: true }));
+    if (!reduce) {
+      const io = new IntersectionObserver(([e]) => {
+        if (!e?.isIntersecting) return;
+        io.disconnect();
+        let t = current;
+        const id = setInterval(() => {
+          if (touched || t <= 23) return clearInterval(id);
+          set(--t);
+        }, 220);
+      }, { threshold: 0.5 });
+      io.observe(dial);
+    }
+  }
+</script>
