@@ -7,11 +7,12 @@
  *
  * O que faz:
  *  • copia dist/client e remove o que o cliente não usa (planos, blog, obrigado…);
- *  • troca links absolutos ("/servicos") por relativos, para funcionar em qualquer pasta;
+ *  • põe a pasta em todos os links ("/servicos" → "/climatizamaas/servicos/");
+ *    a pasta é o nome da pasta de saída, ou --base /outra/
  *  • remove sitemap/manifest/CSP-meta (a prévia é noindex e servida como estática).
  */
 import { cpSync, existsSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
-import { dirname, join, relative, sep } from 'node:path';
+import { basename, join, relative } from 'node:path';
 import { execFileSync } from 'node:child_process';
 
 const OUT = process.argv[2];
@@ -29,48 +30,51 @@ for (const p of [...meta.remove, 'build-meta.json', 'robots.txt', 'manifest.webm
 
 const walk = (d) => readdirSync(d).flatMap((f) => (statSync(join(d, f)).isDirectory() ? walk(join(d, f)) : [join(d, f)]));
 
-const toRel = (url, root) => {
+// Pasta pública da prévia: /climatizamaas/ (padrão = nome da pasta de saída)
+const baseArg = process.argv.indexOf('--base');
+const BASE = (baseArg > 0 ? process.argv[baseArg + 1] : `/${basename(OUT.replace(/\/+$/, ''))}/`).replace(/\/?$/, '/');
+
+// "/servicos" → "/climatizamaas/servicos/"  ·  "/" → "/climatizamaas/"
+const withBase = (url) => {
   const m = url.match(/^\/(?!\/)([^?#]*)([?#].*)?$/);
-  if (!m) return url;
+  if (!m || url.startsWith(BASE)) return url;
   let [, path, rest = ''] = m;
-  if (path === '') path = 'index.html';
-  else if (!/\.[a-z0-9]+$/i.test(path)) path = path.replace(/\/$/, '') + '/index.html';
-  return root + path + rest;
+  if (path && !/\.[a-z0-9]+$/i.test(path) && !path.endsWith('/')) path += '/';
+  return BASE + path + rest;
 };
 
-// Links gerados por script (calculadora → orçamento) também viram relativos no clique.
-const shim = (root) =>
-  `<script>(()=>{const R=${JSON.stringify(root)};const rel=u=>{const m=u.match(/^\\/(?!\\/)([^?#]*)([?#].*)?$/);if(!m)return u;let p=m[1],r=m[2]||'';if(!p)p='index.html';else if(!/\\.[a-z0-9]+$/i.test(p))p=p.replace(/\\/$/,'')+'/index.html';return R+p+r};document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[href^="/"]');if(a)a.setAttribute('href',rel(a.getAttribute('href')))},true)})()</script>`;
+// Links montados por script (ex.: calculadora → orçamento) ganham a pasta no clique.
+const shim = `<script>(()=>{const B=${JSON.stringify(BASE)};document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[href^="/"]');if(!a)return;const h=a.getAttribute('href');if(h.startsWith('//')||h.startsWith(B))return;const m=h.match(/^\\/([^?#]*)(.*)$/);let p=m[1];if(p&&!/\\.[a-z0-9]+$/i.test(p)&&!p.endsWith('/'))p+='/';a.setAttribute('href',B+p+m[2])},true)})()</script>`;
 
 let pages = 0;
 for (const file of walk(OUT).filter((f) => f.endsWith('.html'))) {
-  const depth = relative(OUT, dirname(file)).split(sep).filter(Boolean).length;
-  const root = depth ? '../'.repeat(depth) : './';
   let h = readFileSync(file, 'utf8');
   h = h.replace(/<meta http-equiv="content-security-policy"[^>]*>/i, '');
   h = h.replace(/<link rel="(manifest|sitemap)"[^>]*>/g, '');
   // links para páginas removidas caem no orçamento
-  h = h.replace(/href="\/(planos-de-manutencao|blog)[^"]*"/g, 'href="/orcamento"');
-  h = h.replace(/(href|src|action)="(\/[^"]*)"/g, (_, a, u) => `${a}="${toRel(u, root)}"`);
-  h = h.replace(/url\(['"]?(\/fonts\/[^'")]+)['"]?\)/g, (_, u) => `url('${toRel(u, root)}')`);
-  h = h.replace('<head>', '<head>' + shim(root));
+  h = h.replace(/href="\/(planos-de-manutencao|blog|obrigado)[^"]*"/g, 'href="/orcamento"');
+  h = h.replace(/(href|src|action)="(\/[^"]*)"/g, (_, a, u) => `${a}="${withBase(u)}"`);
+  h = h.replace(/url\(['"]?(\/fonts\/[^'")]+)['"]?\)/g, (_, u) => `url('${withBase(u)}')`);
+  h = h.replace('<head>', '<head>' + shim);
   writeFileSync(file, h);
   pages++;
 }
 // módulos JS que importam outros por caminho absoluto
 for (const file of walk(OUT).filter((f) => f.endsWith('.js'))) {
   const h = readFileSync(file, 'utf8');
-  if (h.includes('"/_astro/')) writeFileSync(file, h.replaceAll('"/_astro/', '"./'));
+  if (h.includes('"/_astro/')) writeFileSync(file, h.replaceAll('"/_astro/', `"${BASE}_astro/`));
 }
-// páginas removidas não podem continuar linkadas
+// nenhum link pode apontar para página que não existe
 const broken = [];
 for (const file of walk(OUT).filter((f) => f.endsWith('.html'))) {
-  const dir = dirname(file);
-  for (const [, u] of readFileSync(file, 'utf8').matchAll(/href="(\.[^"#?]*)/g)) {
-    if (!existsSync(join(dir, u))) broken.push(`${relative(OUT, file)} → ${u}`);
+  for (const [, u] of readFileSync(file, 'utf8').matchAll(/(?:href|src)="(\/[^"#?]*)/g)) {
+    if (u.startsWith('//')) continue;
+    if (!u.startsWith(BASE)) { broken.push(`${relative(OUT, file)} → ${u} (fora da pasta)`); continue; }
+    const local = join(OUT, u.slice(BASE.length));
+    if (!existsSync(local) && !existsSync(join(local, 'index.html'))) broken.push(`${relative(OUT, file)} → ${u}`);
   }
 }
-console.log(`✓ ${meta.name}: ${pages} páginas em ${OUT}`);
+console.log(`✓ ${meta.name}: ${pages} páginas em ${OUT} (servidas em ${BASE})`);
 if (broken.length) {
   console.error(`✗ ${broken.length} link(s) quebrado(s):\n  ` + [...new Set(broken)].slice(0, 20).join('\n  '));
   process.exitCode = 1;

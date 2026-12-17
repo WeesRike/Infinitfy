@@ -23,6 +23,9 @@ import { leadMode } from '@/config/site';
   .mcta .btn { min-height: 50px; padding-inline: 0.75rem; font-size: 0.98rem; }
   :global(.mcta.show) { transform: none; }
   :global(.no-js) .mcta { transform: none; }
+  /* Hospedagem gratuita da Netlify põe um selo fixo no canto inferior direito:
+     a barra sobe para não ficar embaixo dele (senão o botão da direita não recebe o toque). */
+  :global(html:has(#nl-badge-frame)) .mcta { bottom: calc(3.6rem + env(safe-area-inset-bottom)); }
   @media (min-width: 1000px) { .mcta { display: none; } }
 </style>
 
