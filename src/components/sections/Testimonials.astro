@@ -1,7 +1,10 @@
 ---
-import { client, contact } from '@/config/site';
+import { client, contact, proof } from '@/config/site';
 import { em } from '@/lib/html';
 const t = client.testimonials;
+// Sem trechos copiados ainda: mostra só a nota real e o link para o Google (nunca inventar depoimento).
+const onlyRating = t.items.length === 0;
+const rating = proof.googleRating?.toFixed(1).replace('.', ',');
 ---
 <section class="testi section" aria-labelledby="testi-title">
   <div class="wrap">
@@ -12,6 +15,14 @@ const t = client.testimonials;
       </div>
       <p class="lede">{t.lede} {t.linkLabel && contact.social.google && <><a href={contact.social.google} target="_blank" rel="noopener">{t.linkLabel}</a>.</>}</p>
     </div>
+    {onlyRating ? (
+      <a class="rating" href={contact.social.google} target="_blank" rel="noopener">
+        <span class="stars" aria-hidden="true">★★★★★</span>
+        <span class="big">{rating}</span>
+        <span>{proof.googleReviews} avaliações no Google</span>
+        <span class="go">Ler as avaliações no Google →</span>
+      </a>
+    ) : (
     <ul class="track" role="list">
       {t.items.map((t) => (
         <li class="card">
@@ -23,6 +34,7 @@ const t = client.testimonials;
         </li>
       ))}
     </ul>
+    )}
   </div>
 </section>
 <style>
@@ -34,6 +46,9 @@ const t = client.testimonials;
   .quote { font-family: var(--f-display); font-size: var(--t-lg); line-height: 1.35; letter-spacing: -0.02em; margin: 1rem 0 1.75rem; flex: 1; }
   footer { display: grid; gap: 0.15rem; font-size: var(--t-sm); }
   footer span { color: var(--mute); }
+  .rating { display: grid; justify-items: start; gap: 0.35rem; max-width: 420px; padding: 1.75rem; border-radius: var(--r-lg); background: #fff; border: 1px solid var(--line); box-shadow: var(--shadow); text-decoration: none; color: var(--ink); }
+  .rating .big { font-family: var(--f-display); font-size: 3.5rem; line-height: 1; letter-spacing: -0.04em; }
+  .rating .go { margin-top: 0.75rem; font-weight: 600; text-decoration: underline; text-decoration-color: var(--ice-2); text-decoration-thickness: 2px; }
   .lede a { color: var(--ink); text-decoration-color: var(--ice-2); text-decoration-thickness: 2px; }
   @media (min-width: 1100px) { .track { grid-auto-flow: row; grid-template-columns: repeat(4, 1fr); overflow: visible; padding-inline: 0; margin-inline: 0; } }
 </style>
