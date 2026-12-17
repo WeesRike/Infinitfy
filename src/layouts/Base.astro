@@ -38,7 +38,7 @@ const cleanPath = Astro.url.pathname.replace(/(\/index)?\.html$/, '').replace(/\
 const base = site.href.replace(/\/?$/, '/');
 const abs = (p: string) => new URL(p.replace(/^\//, ''), base);
 const canonical = abs(cleanPath);
-const fullTitle = title.includes(brand.name) ? title : `${title} | ${brand.titleSuffix}`;
+const fullTitle = title.includes(brand.name) || title.includes(brand.titleSuffix) ? title : `${title} | ${brand.titleSuffix}`;
 const og = abs(ogImage).href;
 
 const ld = graph(

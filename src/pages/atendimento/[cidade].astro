@@ -34,7 +34,7 @@ const svcNames = client.services.map((s) => s.name.toLowerCase());
 ---
 <Base
   title={area.prep === 'em' ? `${client.brand.name} ${area.prep} ${area.name}: ${svcNames.slice(0, 3).join(', ')}` : `${kw} ${area.prep} ${area.name} (${area.city})`}
-  description={`${client.brand.about} Atendimento ${area.prep} ${area.name}: ${area.neighborhoods.slice(0, 5).join(', ')}.`}
+  description={`${client.brand.about} Atendimento ${area.prep} ${area.name}${area.neighborhoods.length ? `: ${area.neighborhoods.slice(0, 5).join(', ')}` : area.nearby?.length ? ` e cidades próximas: ${area.nearby.slice(0, 5).join(', ')}` : ''}.`}
   breadcrumbs={crumbs}
   schema={[faqNode(localFaq, url)]}
 >

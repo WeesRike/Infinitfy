@@ -20,7 +20,7 @@ const crumbs = [{ name: 'Áreas atendidas', href: '/areas-atendidas' }];
             <a href={`/atendimento/${a.slug}`}>
               {a.eta && <span class="eta"><Icon name="clock" size={16} /> {a.eta}</span>}
               <h2>{a.name}</h2>
-              <p>{a.neighborhoods.join(' · ')}</p>
+              {a.neighborhoods.length > 0 && <p>{a.neighborhoods.join(' · ')}</p>}
               {a.nearby && a.nearby.length > 0 && <p class="near">Cidades próximas: {a.nearby.join(' · ')} <span>(confirme pelo WhatsApp)</span></p>}
               <span class="go">Ver região <Icon name="arrow" size={18} /></span>
             </a>
