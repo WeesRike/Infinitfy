@@ -3,17 +3,19 @@ import Base from '@/layouts/Base.astro';
 import QuoteSection from '@/components/sections/QuoteSection.astro';
 import Guarantee from '@/components/sections/Guarantee.astro';
 import Testimonials from '@/components/sections/Testimonials.astro';
+import { client, features } from '@/config/site';
+const api = client.leadMode === 'api';
 ---
 <!-- Landing de conversão: ideal como destino de anúncios (Google Ads / Meta). -->
 <Base
-  title="Orçamento de ar-condicionado grátis em 60 segundos"
-  description="Peça seu orçamento de instalação, manutenção, higienização ou conserto de ar-condicionado. Resposta no WhatsApp em até 2 horas úteis, com preço fechado."
+  title={api ? 'Orçamento de ar-condicionado grátis em 60 segundos' : `Orçamento pelo WhatsApp | ${client.brand.name}`}
+  description={api ? 'Peça seu orçamento de instalação, manutenção, higienização ou conserto de ar-condicionado. Resposta no WhatsApp em até 2 horas úteis, com preço fechado.' : `Peça seu orçamento à ${client.brand.name} em 4 perguntas. A mensagem chega pronta no WhatsApp.`}
   breadcrumbs={[{ name: 'Orçamento', href: '/orcamento' }]}
   hideMobileCta
 >
   <div class="spacer dark"></div>
-  <QuoteSection standalone title="Seu orçamento em 60 segundos. Preço fechado no WhatsApp." />
+  <QuoteSection standalone title={api ? 'Seu orçamento em 60 segundos. Preço fechado no WhatsApp.' : client.quote.title} />
   <Testimonials />
-  <Guarantee />
+  {features.guarantee && client.guarantee && <Guarantee />}
 </Base>
-<style>.spacer { height: calc(68px + env(safe-area-inset-top)); }</style>
+<style>.spacer { height: calc(68px + var(--pv, 0px) + env(safe-area-inset-top)); }</style>

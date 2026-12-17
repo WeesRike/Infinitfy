@@ -1,30 +1,25 @@
 ---
 import Icon from '../ui/Icon.astro';
-const rows = [
-  ['Preço', 'Combinado de boca — e muda no final', 'Fechado por escrito antes de começar'],
-  ['Instalação', '“Purga” com gás, que anula a garantia do fabricante', 'Vácuo com bomba e vacuômetro, como o fabricante exige'],
-  ['Equipe', 'Quem estiver disponível no dia', 'Técnicos próprios, CLT, com NR-10 e NR-35'],
-  ['Diagnóstico', 'Coloca gás e torce para resolver', 'Acha o vazamento antes de qualquer recarga'],
-  ['Sua casa', 'Pó de furadeira no sofá', 'Móveis protegidos e limpeza ao final'],
-  ['Garantia', 'Se você conseguir achar o número dele', '12 meses, por escrito, no seu WhatsApp'],
-  ['Depois', 'Silêncio', 'Relatório com fotos e lembrete da próxima manutenção'],
-];
+import { client } from '@/config/site';
+import { em } from '@/lib/html';
+const c = client.compare!;
+const rows = c.rows;
 ---
 <section class="compare section" aria-labelledby="cmp-title">
   <div class="wrap">
     <div class="section-head split">
       <div>
-        <p class="eyebrow">Por que não o mais barato</p>
-        <h2 id="cmp-title" class="h-section">O barato que sai caro tem endereço: <span class="serif-em">o compressor</span>.</h2>
+        <p class="eyebrow">{c.eyebrow}</p>
+        <h2 id="cmp-title" class="h-section" set:html={em(c.title)} />
       </div>
-      <p class="lede">Trocar um compressor pode custar quase o preço de um aparelho novo. A diferença entre o técnico qualquer e o técnico certo aparece seis meses depois — na sua conta.</p>
+      <p class="lede">{c.lede}</p>
     </div>
 
-    <div class="table reveal" role="table" aria-label="Comparação entre técnico avulso e Zéfiro">
+    <div class="table reveal" role="table" aria-label={`Comparação entre ${c.them.toLowerCase()} e ${c.us}`}>
       <div class="head" role="row">
         <span role="columnheader"><span class="sr-only">Critério</span></span>
-        <span role="columnheader" class="them">Técnico avulso</span>
-        <span role="columnheader" class="us">Zéfiro</span>
+        <span role="columnheader" class="them">{c.them}</span>
+        <span role="columnheader" class="us">{c.us}</span>
       </div>
       {rows.map(([k, them, us]) => (
         <div class="tr" role="row">
@@ -39,7 +34,7 @@ const rows = [
 <style>
   .table { border-radius: var(--r-lg); overflow: hidden; border: 1px solid var(--line); background: #fff; box-shadow: var(--shadow); }
   .head, .tr { display: grid; grid-template-columns: 1fr 1fr; }
-  .head { position: sticky; top: 68px; z-index: 2; }
+  .head { position: sticky; top: calc(68px + var(--pv, 0px)); z-index: 2; }
   .head > span { padding: 1rem 1.1rem; font-weight: 650; font-size: var(--t-sm); }
   .head > span:first-child { display: none; }
   .head .them { background: var(--paper-2); color: var(--mute); }

@@ -1,13 +1,16 @@
 ---
 import Logo from './ui/Logo.astro';
 import Icon from './ui/Icon.astro';
-import { nav, contact, services } from '@/config/site';
+import { nav, contact, services, client, isPreview, brand } from '@/config/site';
 import { telLink, whatsappLink } from '@/lib/format';
 interface Props { tone?: 'dark' | 'light' }
 const { tone = 'dark' } = Astro.props;
 const path = Astro.url.pathname;
 ---
 <header class="header" data-header data-tone={tone}>
+  {isPreview && (
+    <p class="pv">Prévia criada pela {client.preview!.by} para {brand.name}<span> · ainda não é o site oficial</span></p>
+  )}
   <div class="wrap bar">
     <a href="/" class="home"><Logo /></a>
 
@@ -21,7 +24,7 @@ const path = Astro.url.pathname;
 
     <div class="actions">
       <a class="tel" href={telLink()}><Icon name="phone" size={18} /><span>{contact.phoneDisplay}</span></a>
-      <a class="btn btn-ice cta" href="/orcamento">Orçamento grátis</a>
+      <a class="btn btn-ice cta" href="/orcamento">{client.hero.cta}</a>
       <button class="menu-btn" popovertarget="menu" aria-label="Abrir menu">
         <Icon name="menu" />
       </button>
@@ -39,11 +42,11 @@ const path = Astro.url.pathname;
         {services.map((s) => <li><a href={`/servicos/${s.slug}`}>{s.name}<Icon name="arrow" size={18} /></a></li>)}
       </ul>
       <ul role="list" class="main">
-        {nav.filter((n) => n.href !== '/servicos').map((n) => <li><a href={n.href}>{n.label}</a></li>)}
+        {nav.filter((n) => n.href !== '/servicos' && n.href !== '/areas-atendidas').map((n) => <li><a href={n.href}>{n.label}</a></li>)}
         <li><a href="/areas-atendidas">Áreas atendidas</a></li>
       </ul>
       <div class="sheet-cta">
-        <a class="btn btn-ice btn-lg btn-block" href="/orcamento">Pedir orçamento em 60s <Icon name="arrow" class="arrow" /></a>
+        <a class="btn btn-ice btn-lg btn-block" href="/orcamento">{client.hero.cta} <Icon name="arrow" class="arrow" /></a>
         <a class="btn btn-whats btn-lg btn-block" href={whatsappLink()} rel="noopener" target="_blank"><Icon name="whatsapp" /> Chamar no WhatsApp</a>
         <a class="btn btn-ghost btn-block" href={telLink()}><Icon name="phone" size={18} /> Ligar {contact.phoneDisplay}</a>
       </div>
@@ -58,6 +61,9 @@ const path = Astro.url.pathname;
     transition: background 0.4s var(--ease), box-shadow 0.4s, backdrop-filter 0.4s;
   }
   .header[data-tone='light'] { color: var(--ink); }
+  .pv { height: var(--pv); display: flex; align-items: center; justify-content: center; gap: 0.3em; padding: 0 0.75rem; background: #ffd84d; color: #1a1400; font-size: 12px; font-weight: 600; line-height: 1.2; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .pv span { font-weight: 500; }
+  @media (max-width: 400px) { .pv span { display: none; } }
   .header:global(.scrolled) {
     color: var(--paper);
     background: rgb(6 16 27 / 0.78);

@@ -1,7 +1,8 @@
 ---
 import Base from '@/layouts/Base.astro';
 import PageHero from '@/components/PageHero.astro';
-import { brand, contact } from '@/config/site';
+import { brand, contact, leadMode } from '@/config/site';
+const wa = leadMode === 'whatsapp';
 const crumbs = [{ name: 'Política de privacidade', href: '/politica-de-privacidade' }];
 ---
 <Base title="Política de privacidade (LGPD)" description={`Como a ${brand.fullName} coleta, usa e protege seus dados pessoais, conforme a Lei Geral de Proteção de Dados.`} breadcrumbs={crumbs}>
@@ -10,11 +11,17 @@ const crumbs = [{ name: 'Política de privacidade', href: '/politica-de-privacid
     <div class="wrap prose">
       <p><strong>Modelo — revise com seu jurídico antes de publicar.</strong></p>
       <h2>Quem somos</h2>
-      <p>{brand.legalName}, CNPJ {brand.cnpj}, com sede em {contact.address.street}, {contact.address.city}/{contact.address.state}, é a controladora dos dados tratados neste site.</p>
+      <p>{brand.legalName ?? brand.fullName}{brand.cnpj && `, CNPJ ${brand.cnpj}`}, com sede em {contact.address.street}, {contact.address.city}/{contact.address.state}, é a controladora dos dados tratados neste site.</p>
       <h2>Quais dados coletamos</h2>
       <ul>
-        <li><strong>Formulário de orçamento:</strong> nome, WhatsApp, e-mail (opcional), bairro, tipo de serviço e detalhes que você escrever.</li>
-        <li><strong>Dados técnicos:</strong> endereço IP (apenas para proteção contra abuso, sem perfilamento) e página de origem do pedido.</li>
+        {wa ? (
+          <li><strong>Formulário de orçamento:</strong> este site não guarda o que você preenche. O formulário só monta uma mensagem e abre o seu WhatsApp; os dados chegam até nós apenas se você decidir enviar a mensagem.</li>
+        ) : (
+          <>
+            <li><strong>Formulário de orçamento:</strong> nome, WhatsApp, e-mail (opcional), bairro, tipo de serviço e detalhes que você escrever.</li>
+            <li><strong>Dados técnicos:</strong> endereço IP (apenas para proteção contra abuso, sem perfilamento) e página de origem do pedido.</li>
+          </>
+        )}
       </ul>
       <h2>Para que usamos</h2>
       <p>Exclusivamente para responder ao seu pedido de orçamento, agendar e prestar o serviço contratado, emitir garantia e lembrar você da próxima manutenção, se você for cliente. A base legal é o seu consentimento e a execução de contrato (art. 7º, I e V, da LGPD).</p>
@@ -23,7 +30,7 @@ const crumbs = [{ name: 'Política de privacidade', href: '/politica-de-privacid
       <h2>Por quanto tempo guardamos</h2>
       <p>Pedidos de orçamento não convertidos são apagados em até 12 meses. Dados de clientes são mantidos pelo prazo da garantia e das obrigações legais e fiscais.</p>
       <h2>Seus direitos</h2>
-      <p>Você pode pedir acesso, correção, portabilidade ou exclusão dos seus dados a qualquer momento pelo e-mail <a href={`mailto:${contact.email}`}>{contact.email}</a>. Respondemos em até 15 dias.</p>
+      <p>Você pode pedir acesso, correção, portabilidade ou exclusão dos seus dados a qualquer momento {contact.email ? <>pelo e-mail <a href={`mailto:${contact.email}`}>{contact.email}</a></> : <>pelo WhatsApp {contact.whatsappDisplay}</>}. Respondemos em até 15 dias.</p>
       <h2>Cookies</h2>
       <p>Este site não usa cookies próprios de rastreamento. Se ferramentas de medição (como Google Analytics) forem ativadas, este aviso será atualizado e você poderá recusá-las.</p>
     </div>

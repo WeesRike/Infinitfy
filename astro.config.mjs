@@ -2,6 +2,13 @@
 import { defineConfig } from 'astro/config';
 import node from '@astrojs/node';
 import sitemap from '@astrojs/sitemap';
+import { existsSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+
+// Qual cliente montar: CLIENT=climatizamaas npm run build (padrão: zefiro)
+const CLIENT = process.env.CLIENT ?? 'zefiro';
+const clientFile = fileURLToPath(new URL(`./clients/${CLIENT}.ts`, import.meta.url));
+if (!existsSync(clientFile)) throw new Error(`Cliente "${CLIENT}" não encontrado em clients/`);
 
 const SITE = process.env.SITE_URL ?? 'https://www.zefiroclima.com.br';
 
@@ -39,5 +46,6 @@ export default defineConfig({
   ],
   vite: {
     build: { assetsInlineLimit: 2048 },
+    resolve: { alias: { '@client': clientFile } },
   },
 });

@@ -55,13 +55,41 @@ npm run build && npm start   # produção (server.mjs)
 
 Para ver o painel localmente, rode `ADMIN_USER=admin ADMIN_PASSWORD=uma-senha-forte npm run dev` e abra `/admin`.
 
-## Usar como modelo para outro cliente
+## Layout Zéfiro para vários clientes
 
-1. **`src/config/site.ts`**: marca, contato, números de prova social, serviços com preços, planos, FAQ, regiões e depoimentos. Itens marcados com `[SUBSTITUIR]` são exemplos.
-2. **`src/styles/global.css`**: as cores ficam em `:root`. Basta trocar `--ice`/`--ink` para mudar a identidade inteira.
-3. **`src/content/blog/*.md`**: os artigos do blog.
-4. **`astro.config.mjs`**: o domínio em `SITE_URL`.
-5. **`node scripts/generate-assets.mjs`**: gera de novo ícones e a imagem de compartilhamento com a nova marca.
+"Zéfiro" é o nome do **layout**. Cada empresa é um arquivo em `clients/<id>.ts` com todos os dados e textos dela (o formato está em `src/config/types.ts`). O layout não guarda nenhum dado de empresa.
+
+```bash
+CLIENT=climatizamaas npm run dev       # ver um cliente
+CLIENT=climatizamaas npm run build     # gerar o site dele
+```
+
+Novo cliente: copie `clients/climatizamaas.ts`, troque os dados e rode com `CLIENT=<id>`. Chaves que mudam o comportamento:
+
+| Chave | O que faz |
+|---|---|
+| `preview: { by: 'Acoolmeia' }` | faixa "Prévia criada pela…" no topo e página fora do Google (noindex) |
+| `leadMode: 'whatsapp'` | o formulário monta a mensagem e abre o WhatsApp (não precisa de servidor) |
+| `leadMode: 'api'` | backend completo de leads, painel `/admin` e notificações |
+| `showPrices` | mostra ou esconde preços em serviços e calculadora |
+| `features` | liga/desliga termostato, calculadora, comparativo, garantia, planos e blog |
+| `theme` | cores da marca (sem isso, vale a paleta Zéfiro) |
+
+### Prévia numa subpasta (ex.: seusite.acoolmeia.com/climatizamaas/)
+
+```bash
+CLIENT=climatizamaas SITE_URL=https://seusite.acoolmeia.com/climatizamaas npm run build
+npm run export:preview -- ../seusite-previas/climatizamaas
+```
+
+O export troca os links por relativos, remove as páginas que o cliente não usa e gera a imagem de compartilhamento (a que aparece no WhatsApp) com o nome do cliente.
+
+> Regras das prévias: só dados do Perfil do Google e do Instagram da empresa; depoimentos são trechos reais do Google; sem preços; cidades vizinhas como "confirme pelo WhatsApp"; marcas só em texto e só com relação real.
+
+### Outros ajustes
+
+1. **`src/content/blog/*.md`**: os artigos do blog (só com `features.blog`).
+2. **`node scripts/generate-assets.mjs`**: gera de novo os ícones e a imagem de compartilhamento da marca Zéfiro.
 
 > ⚠️ **Antes de publicar**: troque números, nota do Google e depoimentos por dados **reais**. Prova social inventada é propaganda enganosa (CDC, art. 37) e viola as diretrizes do Google. A política de privacidade é um modelo e deve ser revisada pelo jurídico.
 

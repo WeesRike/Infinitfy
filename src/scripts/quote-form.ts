@@ -33,7 +33,35 @@ const validPhone = (v: string) => {
   return (d.length === 10 || (d.length === 11 && d[2] === '9')) && Number(d.slice(0, 2)) >= 11;
 };
 
+/** Monta a mensagem do pedido para o modo WhatsApp (prévias e sites sem backend). */
+function buildWhatsappMessage(form: HTMLFormElement, brand: string) {
+  const fd = new FormData(form);
+  const labelOf = (name: string) => {
+    const el = form.querySelector<HTMLInputElement>(`input[name="${name}"]:checked`);
+    return el?.closest('label')?.querySelector('.t')?.firstChild?.textContent?.trim() ?? el?.closest('label')?.textContent?.trim() ?? '';
+  };
+  const get = (k: string) => String(fd.get(k) ?? '').trim();
+  const units = Number(get('units') || 1);
+  const lines = [
+    `Olá, ${brand}! Vim pelo site e quero um orçamento.`,
+    '',
+    `• Serviço: ${labelOf('service')}`,
+    `• Local: ${labelOf('property')} · ${units} ${units === 1 ? 'aparelho' : 'aparelhos'}`,
+    get('district') && `• Bairro/cidade: ${get('district')}`,
+    `• Para quando: ${labelOf('urgency')}`,
+    get('btu') && `• Capacidade calculada no site: ${Number(get('btu')).toLocaleString('pt-BR')} BTUs`,
+    get('message') && `• Detalhes: ${get('message')}`,
+    '',
+    `Meu nome é ${get('name')}.`,
+  ];
+  return lines
+    .filter((l): l is string => typeof l === 'string')
+    .join('\n')
+    .replace(/\n{3,}/g, '\n\n');
+}
+
 export function initQuoteForm(form: HTMLFormElement) {
+  const waMode = form.dataset.mode === 'whatsapp';
   const steps = Array.from(form.querySelectorAll<HTMLFieldSetElement>('[data-step]'));
   const total = steps.length;
   const label = form.querySelector<HTMLElement>('[data-step-label]')!;
@@ -67,6 +95,7 @@ export function initQuoteForm(form: HTMLFormElement) {
   const validate = (step: number) => {
     let firstBad: string | null = null;
     for (const name of STEP_FIELDS[step] ?? []) {
+      if (!field(name)) continue; // campo que não existe neste modo
       const v = value(name);
       let ok = true;
       if (name === 'phone') ok = validPhone(v);
@@ -143,15 +172,16 @@ export function initQuoteForm(form: HTMLFormElement) {
   );
 
   // Máscara de telefone
-  const phone = form.querySelector<HTMLInputElement>('[data-phone]')!;
-  phone.addEventListener('input', () => {
-    phone.value = maskPhone(phone.value);
-    if (phone.getAttribute('aria-invalid') === 'true' && validPhone(phone.value)) setError('phone');
+  const phone = form.querySelector<HTMLInputElement>('[data-phone]');
+  phone?.addEventListener('input', () => {
+    phone!.value = maskPhone(phone!.value);
+    if (phone!.getAttribute('aria-invalid') === 'true' && validPhone(phone!.value)) setError('phone');
   });
 
   // Token anti-bot: pedido na primeira interação (não pesa no carregamento)
-  const tokenInput = field('token') as HTMLInputElement;
+  const tokenInput = field('token') as HTMLInputElement | null;
   const fetchToken = async () => {
+    if (!tokenInput) return;
     try {
       const r = await fetch('/api/form-token', { credentials: 'same-origin' });
       if (r.ok) tokenInput.value = ((await r.json()) as { token: string }).token;
@@ -162,7 +192,7 @@ export function initQuoteForm(form: HTMLFormElement) {
   const begin = () => {
     if (started) return;
     started = true;
-    fetchToken();
+    if (!waMode) fetchToken();
     track('quote_start');
   };
   form.addEventListener('pointerdown', begin, { once: true });
@@ -200,12 +230,18 @@ export function initQuoteForm(form: HTMLFormElement) {
         return;
       }
     }
+    if (waMode) {
+      const text = buildWhatsappMessage(form, form.dataset.brand ?? '');
+      track('generate_lead', { service: value('service'), urgency: value('urgency'), mode: 'whatsapp' });
+      location.href = `https://wa.me/${form.dataset.wa}?text=${encodeURIComponent(text)}`;
+      return;
+    }
     sending = true;
     submit.setAttribute('aria-busy', 'true');
     submit.disabled = true;
     alertBox.hidden = true;
 
-    if (!tokenInput.value) await fetchToken();
+    if (!tokenInput?.value) await fetchToken();
 
     const fd = new FormData(form);
     const body: Record<string, unknown> = Object.fromEntries(fd.entries());

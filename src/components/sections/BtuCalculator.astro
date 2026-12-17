@@ -1,5 +1,8 @@
 ---
 import Icon from '../ui/Icon.astro';
+import { client, showPrices } from '@/config/site';
+const calc = client.calculator ?? { serviceSlug: client.services[0]!.slug };
+const projectSlug = calc.projectSlug ?? calc.serviceSlug;
 interface Props { standalone?: boolean }
 const { standalone = false } = Astro.props;
 const Tag = standalone ? 'h1' : 'h2';
@@ -10,10 +13,10 @@ const Tag = standalone ? 'h1' : 'h2';
       <p class="eyebrow">Calculadora de BTUs</p>
       <Tag id="calc-title" class="h-section">Quantos BTUs <span class="serif-em">você precisa</span>? Descubra em 10 segundos.</Tag>
       <p class="lede">Ar pequeno demais trabalha no limite e não gela. Grande demais liga e desliga sem parar e gasta mais. O tamanho certo é o primeiro passo da economia.</p>
-      <p class="formula">Regra usada: 600 BTUs/m² (800 com sol da tarde) + 600 por pessoa extra + 600 por eletrônico. Na visita, confirmamos com a carga térmica real.</p>
+      <p class="formula">Regra usada: 600 BTUs/m² (800 com sol da tarde) + 600 por pessoa extra + 600 por eletrônico. Na visita técnica, o tamanho certo é confirmado no local.</p>
     </div>
 
-    <form class="panel" data-calc novalidate aria-describedby="calc-out">
+    <form class="panel" data-calc novalidate aria-describedby="calc-out" data-service={calc.serviceSlug} data-project={projectSlug} data-prices={showPrices ? '1' : '0'}>
       <div class="field">
         <div class="lbl-row">
           <label for="c-area"><Icon name="ruler" size={18} /> Tamanho do ambiente</label>
@@ -53,8 +56,8 @@ const Tag = standalone ? 'h1' : 'h2';
       <div class="result" id="calc-out" aria-live="polite">
         <p class="r-label">Capacidade recomendada</p>
         <p class="r-value num"><span data-out="btu">9.000</span> <small>BTUs</small></p>
-        <p class="r-meta" data-out="meta">Instalação a partir de R$ 590 · carga calculada: 8.400 BTU/h</p>
-        <a class="btn btn-ice btn-lg btn-block" href="/orcamento?servico=instalacao-de-ar-condicionado" data-out="cta" data-track="calc_cta">
+        <p class="r-meta" data-out="meta">Carga calculada: 8.400 BTU/h</p>
+        <a class="btn btn-ice btn-lg btn-block" href={`/orcamento?servico=${calc.serviceSlug}`} data-out="cta" data-track="calc_cta">
           Orçamento para este aparelho <Icon name="arrow" class="arrow" />
         </a>
       </div>
@@ -125,12 +128,15 @@ const Tag = standalone ? 'h1' : 'h2';
       const cta = out('cta') as HTMLAnchorElement;
       if (r.needsProject) {
         out('btu').textContent = 'Projeto';
-        out('meta').textContent = `Carga de ${nf.format(r.raw)} BTU/h: acima de um split comum. Vamos dimensionar um sistema sob medida.`;
-        cta.href = `/orcamento?servico=climatizacao-comercial-vrf&btu=${r.raw}`;
+        out('meta').textContent = `Carga de ${nf.format(r.raw)} BTU/h: acima de um split comum. Peça uma visita para dimensionar o sistema.`;
+        cta.href = `/orcamento?servico=${form.dataset.project}&btu=${r.raw}`;
       } else {
         out('btu').textContent = nf.format(r.recommended!);
-        out('meta').textContent = `Instalação a partir de ${brl.format(r.installFrom!)} · carga calculada: ${nf.format(r.raw)} BTU/h`;
-        cta.href = `/orcamento?servico=instalacao-de-ar-condicionado&btu=${r.recommended}`;
+        out('meta').textContent =
+          form.dataset.prices === '1'
+            ? `Instalação a partir de ${brl.format(r.installFrom!)} · carga calculada: ${nf.format(r.raw)} BTU/h`
+            : `Carga calculada: ${nf.format(r.raw)} BTU/h`;
+        cta.href = `/orcamento?servico=${form.dataset.service}&btu=${r.recommended}`;
       }
       if (r.recommended !== last) {
         last = r.recommended ?? -1;

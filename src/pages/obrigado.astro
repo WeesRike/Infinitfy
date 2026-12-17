@@ -33,7 +33,7 @@ import { services } from '@/config/site';
   </section>
 </Base>
 <style>
-  .ty { padding: calc(68px + env(safe-area-inset-top) + 3rem) 0 var(--section); position: relative; overflow: hidden; background: radial-gradient(70% 70% at 50% 0%, rgb(31 191 117 / 0.22), transparent 70%), var(--ink); }
+  .ty { padding: calc(68px + var(--pv, 0px) + env(safe-area-inset-top) + 3rem) 0 var(--section); position: relative; overflow: hidden; background: radial-gradient(70% 70% at 50% 0%, rgb(31 191 117 / 0.22), transparent 70%), var(--ink); }
   .inner { position: relative; z-index: 1; display: grid; gap: 1.25rem; justify-items: start; max-width: 720px; }
   .badge { width: 76px; height: 76px; border-radius: 50%; background: var(--ok); color: #fff; display: grid; place-items: center; animation: pop 0.7s var(--ease-spring) both; box-shadow: 0 0 0 12px rgb(31 191 117 / 0.15); }
   @keyframes pop { from { transform: scale(0.4); opacity: 0; } }

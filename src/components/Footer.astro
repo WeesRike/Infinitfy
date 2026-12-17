@@ -1,14 +1,15 @@
 ---
 import Logo from './ui/Logo.astro';
 import Icon from './ui/Icon.astro';
-import { brand, contact, services, areas } from '@/config/site';
+import { brand, contact, services, areas, client, features, plans, isPreview } from '@/config/site';
+import { em } from '@/lib/html';
 import { telLink, whatsappLink } from '@/lib/format';
 const year = new Date().getFullYear();
 ---
 <footer class="footer dark grain">
   <div class="wrap">
     <div class="top">
-      <p class="big">Ar limpo, gelando e <span class="serif-em">silencioso</span>. É só isso que a gente faz — e faz muito bem.</p>
+      <p class="big" set:html={em(client.footer.big)} />
       <div class="cta">
         <a class="btn btn-ice btn-lg" href="/orcamento">Pedir orçamento <Icon name="arrow" class="arrow" /></a>
         <a class="btn btn-ghost btn-lg" href={whatsappLink()} target="_blank" rel="noopener"><Icon name="whatsapp" /> WhatsApp</a>
@@ -18,7 +19,7 @@ const year = new Date().getFullYear();
     <div class="cols">
       <div class="col brand">
         <a href="/"><Logo /></a>
-        <p>{brand.tagline} Instalação, manutenção, higienização e projetos de climatização em São Paulo e ABC.</p>
+        <p>{brand.tagline} {brand.about}</p>
       </div>
       <nav class="col" aria-label="Serviços">
         <p class="h">Serviços</p>
@@ -27,14 +28,15 @@ const year = new Date().getFullYear();
       <nav class="col" aria-label="Regiões">
         <p class="h">Onde atendemos</p>
         <ul role="list">
-          {areas.map((a) => <li><a href={`/atendimento/${a.slug}`}>Ar-condicionado {a.prep} {a.name}</a></li>)}
+          {areas.map((a) => <li><a href={`/atendimento/${a.slug}`}>Atendimento {a.prep} {a.name}</a></li>)}
           <li><a href="/areas-atendidas">Todas as regiões</a></li>
         </ul>
         <p class="h sp">Conteúdo</p>
         <ul role="list">
-          <li><a href="/calculadora-de-btus">Calculadora de BTUs</a></li>
-          <li><a href="/planos-de-manutencao">Planos de manutenção</a></li>
-          <li><a href="/blog">Guias e dicas</a></li>
+          {features.calculator && <li><a href="/calculadora-de-btus">Calculadora de BTUs</a></li>}
+          {plans.length > 0 && <li><a href="/planos-de-manutencao">Planos de manutenção</a></li>}
+          {features.blog && <li><a href="/blog">Guias e dicas</a></li>}
+          <li><a href="/orcamento">Pedir orçamento</a></li>
         </ul>
       </nav>
       <div class="col" itemscope itemtype="https://schema.org/PostalAddress">
@@ -42,22 +44,22 @@ const year = new Date().getFullYear();
         <ul role="list">
           <li><a href={telLink()}><Icon name="phone" size={16} /> {contact.phoneDisplay}</a></li>
           <li><a href={whatsappLink()} target="_blank" rel="noopener"><Icon name="whatsapp" size={16} /> {contact.whatsappDisplay}</a></li>
-          <li><a href={`mailto:${contact.email}`}>{contact.email}</a></li>
+          {contact.email && <li><a href={`mailto:${contact.email}`}>{contact.email}</a></li>}
         </ul>
         <address>
           <span itemprop="streetAddress">{contact.address.street}</span><br />
           {contact.address.district} · <span itemprop="addressLocality">{contact.address.city}</span>/<span itemprop="addressRegion">{contact.address.state}</span><br />
-          CEP <span itemprop="postalCode">{contact.address.postalCode}</span>
+          {contact.address.postalCode && <>CEP <span itemprop="postalCode">{contact.address.postalCode}</span></>}
         </address>
-        <ul role="list" class="hours">{contact.hours.map((h) => <li>{h.label}</li>)}<li>{contact.emergencyLabel}</li></ul>
+        <ul role="list" class="hours">{contact.hours.map((h) => <li>{h.label}</li>)}{contact.emergencyLabel && <li>{contact.emergencyLabel}</li>}</ul>
       </div>
     </div>
 
     <div class="legal">
-      <p>© {year} {brand.legalName} · CNPJ {brand.cnpj}</p>
+      <p>© {year} {brand.legalName ?? brand.fullName}{brand.cnpj && ` · CNPJ ${brand.cnpj}`}{isPreview && ` · Prévia criada por ${client.preview!.by}`}</p>
       <ul role="list">
         <li><a href="/politica-de-privacidade">Privacidade (LGPD)</a></li>
-        <li><a href={contact.social.instagram} rel="noopener" target="_blank" aria-label="Instagram"><Icon name="instagram" size={18} /></a></li>
+        {contact.social.instagram && <li><a href={contact.social.instagram} rel="noopener" target="_blank" aria-label="Instagram"><Icon name="instagram" size={18} /></a></li>}
       </ul>
     </div>
   </div>

@@ -3,7 +3,7 @@
  * Um único grafo por página, com @id estáveis — o Google liga as entidades
  * entre si (empresa ↔ site ↔ serviço ↔ página) e entende o negócio local.
  */
-import { brand, contact, proof, areas, type Service } from '@/config/site';
+import { brand, contact, proof, areas, client, showPrices, type Service } from '@/config/site';
 
 type Thing = Record<string, unknown>;
 
@@ -21,15 +21,16 @@ export function businessNode(site: URL): Thing {
     name: brand.fullName,
     legalName: brand.legalName,
     slogan: brand.tagline,
+    description: brand.about,
     url: site.href,
     telephone: contact.phoneE164,
     email: contact.email,
     image: new URL('/og/default.png', site).href,
     logo: { '@type': 'ImageObject', '@id': id.logo, url: new URL('/icon-512.png', site).href, width: 512, height: 512 },
-    priceRange: 'R$ 180 – R$ 5.000',
+    priceRange: client.seo.priceRange,
     currenciesAccepted: 'BRL',
-    paymentAccepted: 'Pix, Cartão de crédito, Cartão de débito, Boleto',
-    foundingDate: String(brand.foundingYear),
+    paymentAccepted: client.seo.paymentAccepted,
+    foundingDate: brand.foundingYear ? String(brand.foundingYear) : undefined,
     address: {
       '@type': 'PostalAddress',
       streetAddress: contact.address.street,
@@ -38,18 +39,21 @@ export function businessNode(site: URL): Thing {
       postalCode: contact.address.postalCode,
       addressCountry: contact.address.country,
     },
-    geo: { '@type': 'GeoCoordinates', latitude: contact.geo.lat, longitude: contact.geo.lng },
+    geo: contact.geo ? { '@type': 'GeoCoordinates', latitude: contact.geo.lat, longitude: contact.geo.lng } : undefined,
     openingHoursSpecification: contact.hours.map((h) => ({
       '@type': 'OpeningHoursSpecification',
       dayOfWeek: h.days.map((d) => `https://schema.org/${dayMap[d]}`),
       opens: h.opens,
       closes: h.closes,
     })),
-    areaServed: areas.flatMap((a) => a.neighborhoods.map((n) => ({ '@type': 'Place', name: `${n}, ${a.city}` }))),
-    sameAs: Object.values(contact.social),
-    knowsAbout: ['Ar-condicionado split', 'Inverter', 'VRF', 'PMOC', 'Higienização de ar-condicionado', 'Carga térmica'],
+    areaServed: [
+      ...[...new Set(areas.map((a) => a.city))].map((c) => ({ '@type': 'City', name: c })),
+      ...areas.flatMap((a) => a.neighborhoods.map((n) => ({ '@type': 'Place', name: `${n}, ${a.city}` }))),
+    ],
+    sameAs: Object.values(contact.social).filter(Boolean),
+    knowsAbout: client.seo.knowsAbout,
   };
-  if (proof.emitRatingSchema) {
+  if (proof.emitRatingSchema && proof.googleRating && proof.googleReviews) {
     node.aggregateRating = {
       '@type': 'AggregateRating',
       ratingValue: proof.googleRating,
@@ -100,7 +104,7 @@ export function serviceNode(service: Service, url: URL, site: URL): Thing {
     areaServed: areas.map((a) => ({ '@type': 'City', name: a.city })),
     url: url.href,
   };
-  if (service.priceFrom) {
+  if (showPrices && service.priceFrom) {
     node.offers = {
       '@type': 'Offer',
       priceCurrency: 'BRL',

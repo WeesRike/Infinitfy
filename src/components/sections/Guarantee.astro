@@ -1,25 +1,22 @@
 ---
 import Icon from '../ui/Icon.astro';
-import { proof } from '@/config/site';
-const items = [
-  { icon: 'shield', t: `${proof.warrantyMonths} meses de garantia`, d: 'Na instalação, por escrito. 90 dias em reparos e manutenções.' },
-  { icon: 'doc', t: 'Preço fechado', d: 'O valor aprovado é o valor final. Imprevisto é problema nosso.' },
-  { icon: 'check', t: 'Voltou? Voltamos.', d: 'Se o mesmo defeito reaparecer na garantia, retornamos sem custo em até 24h.' },
-  { icon: 'clock', t: 'Pontualidade', d: 'Atrasou mais de 30 minutos sem avisar? A visita é por nossa conta.' },
-] as const;
+import { client } from '@/config/site';
+import { em } from '@/lib/html';
+const g = client.guarantee!;
+const items = g.items;
 ---
 <section class="guarantee section" aria-labelledby="g-title">
   <div class="wrap box dark grain">
     <div class="seal" aria-hidden="true">
       <svg viewBox="0 0 200 200" class="ring">
         <defs><path id="circ" d="M100,100 m-78,0 a78,78 0 1,1 156,0 a78,78 0 1,1 -156,0" /></defs>
-        <text><textPath href="#circ">GARANTIA POR ESCRITO · GARANTIA POR ESCRITO · </textPath></text>
+        <text><textPath href="#circ">{g.seal}</textPath></text>
       </svg>
-      <span class="num big">{proof.warrantyMonths}</span><span class="m">meses</span>
+      <span class="num big">{g.sealNumber}</span><span class="m">{g.sealUnit}</span>
     </div>
     <div class="content">
-      <p class="eyebrow">Risco zero</p>
-      <h2 id="g-title" class="h-section">Se não ficar perfeito, <span class="serif-em">a conta é nossa</span>.</h2>
+      <p class="eyebrow">{g.eyebrow}</p>
+      <h2 id="g-title" class="h-section" set:html={em(g.title)} />
       <ul role="list" class="items">
         {items.map((i) => (
           <li><Icon name={i.icon} size={22} /><div><h3>{i.t}</h3><p>{i.d}</p></div></li>

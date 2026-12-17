@@ -34,6 +34,7 @@
 }
 
 :root {
+  --pv: 0px;
   /* Cor — gelo, tinta e um único acento quente para o "antes" */
   --ink: #06101b;
   --ink-2: #0b1a29;
@@ -84,11 +85,12 @@
 *, *::before, *::after { box-sizing: border-box; }
 [hidden] { display: none !important; }
 * { margin: 0; }
+html.preview { --pv: 30px; }
 html {
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
   scroll-behavior: smooth;
-  scroll-padding-top: 5rem;
+  scroll-padding-top: calc(5rem + var(--pv, 0px));
   hanging-punctuation: first last;
 }
 body {

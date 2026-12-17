@@ -7,8 +7,10 @@
  * Menos campos por tela = menos abandono, principalmente no celular.
  */
 import Icon from './ui/Icon.astro';
-import { services } from '@/config/site';
+import { services, client, contact, leadMode, brand } from '@/config/site';
 import { whatsappLink } from '@/lib/format';
+const q = client.quote;
+const wa = leadMode === 'whatsapp';
 
 interface Props { id?: string; compact?: boolean }
 const { id = 'formulario' } = Astro.props;
@@ -27,7 +29,18 @@ const property = [
   { v: 'industria', t: 'Indústria' },
 ];
 ---
-<form id={id} class="qf" action="/api/leads" method="post" data-quote novalidate data-hide-mcta>
+<form
+  id={id}
+  class="qf"
+  action={wa ? `https://wa.me/${contact.whatsappE164}` : '/api/leads'}
+  method={wa ? 'get' : 'post'}
+  data-quote
+  data-mode={leadMode}
+  data-wa={contact.whatsappE164}
+  data-brand={brand.name}
+  novalidate
+  data-hide-mcta
+>
   <div class="head">
     <p class="step-label" aria-live="polite"><span data-step-label>Etapa 1 de 4</span> · <span class="muted">leva menos de 1 minuto</span></p>
     <div class="bar" aria-hidden="true"><span data-bar></span></div>
@@ -73,7 +86,7 @@ const property = [
       </div>
       <div class="f">
         <label for={`${id}-district`}>Bairro ou cidade</label>
-        <input id={`${id}-district`} name="district" type="text" autocomplete="address-level3" placeholder="Ex.: Pinheiros" maxlength="80" />
+        <input id={`${id}-district`} name="district" type="text" autocomplete="address-level3" placeholder={q.districtPlaceholder} maxlength="80" />
       </div>
     </div>
   </fieldset>
@@ -99,15 +112,17 @@ const property = [
 
   <!-- Passo 4 -->
   <fieldset class="step" data-step="4">
-    <legend class="q">Para onde mandamos o orçamento?</legend>
+    <legend class="q">{wa ? 'Como podemos te chamar?' : 'Para onde mandamos o orçamento?'}</legend>
     <div class="f">
       <label for={`${id}-name`}>Seu nome</label>
-      <input id={`${id}-name`} name="name" type="text" autocomplete="name" required minlength="2" maxlength="80" placeholder="Como podemos te chamar?" />
+      <input id={`${id}-name`} name="name" type="text" autocomplete="name" required minlength="2" maxlength="80" placeholder={wa ? 'Seu nome' : 'Como podemos te chamar?'} />
       <p class="err" data-err="name"></p>
     </div>
+    {wa && <p class="wa-note"><Icon name="whatsapp" size={18} /> Ao tocar em enviar, o WhatsApp abre com a mensagem pronta para a {brand.name}. Você confere e envia.</p>}
+    {!wa && <>
     <div class="f">
       <label for={`${id}-phone`}>WhatsApp</label>
-      <input id={`${id}-phone`} name="phone" type="tel" inputmode="tel" autocomplete="tel-national" required placeholder="(11) 90000-0000" maxlength="20" data-phone />
+      <input id={`${id}-phone`} name="phone" type="tel" inputmode="tel" autocomplete="tel-national" required placeholder={q.phonePlaceholder} maxlength="20" data-phone />
       <p class="err" data-err="phone"></p>
     </div>
     <div class="f">
@@ -120,13 +135,16 @@ const property = [
       <span>Autorizo o contato por WhatsApp, telefone ou e-mail sobre este orçamento, conforme a <a href="/politica-de-privacidade" target="_blank">política de privacidade</a>.</span>
     </label>
     <p class="err" data-err="consent"></p>
+    </>}
   </fieldset>
 
   <!-- Anti-spam e atribuição (invisíveis para humanos) -->
-  <div class="hp" aria-hidden="true">
-    <label>Não preencha este campo <input type="text" name="website" tabindex="-1" autocomplete="off" /></label>
-  </div>
-  <input type="hidden" name="token" />
+  {!wa && (
+    <div class="hp" aria-hidden="true">
+      <label>Não preencha este campo <input type="text" name="website" tabindex="-1" autocomplete="off" /></label>
+    </div>
+  )}
+  {!wa && <input type="hidden" name="token" />}
   <input type="hidden" name="btu" />
 
   <p class="alert" role="alert" data-alert hidden></p>
@@ -135,13 +153,13 @@ const property = [
     <button type="button" class="btn btn-ghost back" data-back hidden><span class="sr-only">Voltar</span><Icon name="arrow" class="flip" /></button>
     <button type="button" class="btn btn-lg next" data-next hidden>Continuar <Icon name="arrow" class="arrow" /></button>
     <button type="submit" class="btn btn-ice btn-lg submit" data-submit>
-      <span class="lbl">Receber meu orçamento</span>
+      <span class="lbl">{q.submit}</span>
       <span class="spin" aria-hidden="true"></span>
       <Icon name="arrow" class="arrow" />
     </button>
   </div>
 
-  <p class="assure"><Icon name="shield" size={16} /> Sem spam. Seus dados ficam só com a gente (LGPD). Resposta em até 2h úteis.</p>
+  <p class="assure"><Icon name="shield" size={16} /> {q.assure}</p>
   <p class="alt">Prefere conversar? <a href={whatsappLink()} target="_blank" rel="noopener">Chame no WhatsApp</a></p>
 </form>
 
@@ -201,6 +219,8 @@ const property = [
   .stepper input::-webkit-inner-spin-button { -webkit-appearance: none; }
   .stepper input:focus { box-shadow: none; }
 
+  .wa-note { display: flex; gap: 0.6rem; align-items: flex-start; padding: 0.85rem 1rem; border-radius: var(--r-sm); background: rgb(37 211 102 / 0.1); color: var(--ink); font-size: var(--t-sm); line-height: 1.45; }
+  .wa-note :global(svg) { flex: none; color: #128c4a; margin-top: 1px; }
   .consent { display: grid; grid-template-columns: 24px 1fr; gap: 0.75rem; align-items: start; font-size: var(--t-xs); color: var(--mute); line-height: 1.5; cursor: pointer; }
   .consent input { width: 22px; height: 22px; accent-color: var(--ink); margin-top: 1px; }
   .consent a { color: var(--ink); }

@@ -1,17 +1,19 @@
 ---
-import { testimonials, proof, contact } from '@/config/site';
+import { client, contact } from '@/config/site';
+import { em } from '@/lib/html';
+const t = client.testimonials;
 ---
 <section class="testi section" aria-labelledby="testi-title">
   <div class="wrap">
     <div class="section-head split">
       <div>
-        <p class="eyebrow">Quem já sentiu a diferença</p>
-        <h2 id="testi-title" class="h-section">{proof.googleRating.toLocaleString('pt-BR')} estrelas não se compram. <span class="serif-em">Se conquistam.</span></h2>
+        <p class="eyebrow">{t.eyebrow}</p>
+        <h2 id="testi-title" class="h-section" set:html={em(t.title)} />
       </div>
-      <p class="lede">{proof.googleReviews} avaliações reais no Google. <a href={contact.social.google} target="_blank" rel="noopener">Leia todas</a>.</p>
+      <p class="lede">{t.lede} {t.linkLabel && contact.social.google && <><a href={contact.social.google} target="_blank" rel="noopener">{t.linkLabel}</a>.</>}</p>
     </div>
     <ul class="track" role="list">
-      {testimonials.map((t) => (
+      {t.items.map((t) => (
         <li class="card">
           <blockquote>
             <p class="stars" aria-label="5 de 5 estrelas">★★★★★</p>

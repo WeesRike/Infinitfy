@@ -6,6 +6,7 @@ import FinalCta from '@/components/sections/FinalCta.astro';
 import { COMMERCIAL_SIZES } from '@/lib/btu';
 import { faqNode } from '@/lib/seo/schema';
 import { formatNumber } from '@/lib/format';
+import { client } from '@/config/site';
 
 const url = new URL('/calculadora-de-btus', Astro.site);
 const items = [
@@ -17,7 +18,7 @@ const rows = [9, 12, 15, 20, 25, 30].map((m) => ({ m, btu: COMMERCIAL_SIZES.find
 ---
 <Base
   title="Calculadora de BTUs: qual ar-condicionado comprar para seu ambiente"
-  description="Calcule em 10 segundos quantos BTUs seu ar-condicionado precisa pela área, pessoas, eletrônicos e sol. Tabela de BTUs por m² e preço de instalação."
+  description={`Calcule em 10 segundos quantos BTUs seu ar-condicionado precisa pela área, pessoas, eletrônicos e sol. Tabela de BTUs por m² e orçamento com a ${client.brand.name}.`}
   breadcrumbs={[{ name: 'Calculadora de BTUs', href: '/calculadora-de-btus' }]}
   schema={[
     faqNode(items, url),
@@ -35,7 +36,7 @@ const rows = [9, 12, 15, 20, 25, 30].map((m) => ({ m, btu: COMMERCIAL_SIZES.find
           <thead><tr><th>Área</th><th>Sem sol da tarde</th><th>Com sol da tarde</th></tr></thead>
           <tbody>{rows.map((r) => <tr><td>{r.m} m²</td><td>{formatNumber(r.btu)} BTUs</td><td>{formatNumber(r.btuSun)} BTUs</td></tr>)}</tbody>
         </table>
-        <p>Considerando 2 pessoas e 1 eletrônico. Para ambientes comerciais, cozinhas e salas com muitas janelas, peça uma visita técnica — o cálculo de carga térmica real evita erro caro.</p>
+        <p>Considerando 2 pessoas e 1 eletrônico. Para ambientes comerciais, cozinhas e salas com muitas janelas, peça uma visita técnica: o cálculo da carga térmica real evita erro caro.</p>
       </div>
     </div>
   </section>
@@ -43,6 +44,6 @@ const rows = [9, 12, 15, 20, 25, 30].map((m) => ({ m, btu: COMMERCIAL_SIZES.find
   <FinalCta />
 </Base>
 <style>
-  .spacer { height: calc(68px + env(safe-area-inset-top)); }
+  .spacer { height: calc(68px + var(--pv, 0px) + env(safe-area-inset-top)); }
   .tbl { margin-top: 2rem; max-width: 720px; }
 </style>

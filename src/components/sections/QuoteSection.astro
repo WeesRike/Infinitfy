@@ -1,23 +1,21 @@
 ---
 import QuoteForm from '../QuoteForm.astro';
 import Icon from '../ui/Icon.astro';
-import { contact, proof } from '@/config/site';
+import { contact, client } from '@/config/site';
 import { whatsappLink, telLink } from '@/lib/format';
 interface Props { title?: string; standalone?: boolean }
-const { title = 'Seu orçamento em 60 segundos.', standalone = false } = Astro.props;
+const q = client.quote;
+const { title = q.title, standalone = false } = Astro.props;
 const H = standalone ? 'h1' : 'h2';
 ---
 <section class="quote section dark grain" id="orcamento" aria-labelledby="quote-title">
   <div class="wrap grid">
     <div class="side">
-      <p class="eyebrow">Orçamento grátis</p>
+      <p class="eyebrow">Orçamento sem compromisso</p>
       <H id="quote-title" class="h-section">{title}</H>
-      <p class="lede">Responda 4 perguntas rápidas. Um especialista (não um robô) responde no seu WhatsApp em até 2 horas úteis com o preço fechado.</p>
+      <p class="lede">{q.lede}</p>
       <ul role="list" class="checks">
-        <li><Icon name="check" size={20} /> Sem compromisso e sem visita de vendedor</li>
-        <li><Icon name="check" size={20} /> Preço fechado por escrito</li>
-        <li><Icon name="check" size={20} /> Técnico em até {proof.responseHours}h úteis para consertos</li>
-        <li><Icon name="check" size={20} /> Pix ou até 10x sem juros no cartão</li>
+        {q.checks.map((c) => <li><Icon name="check" size={20} /> {c}</li>)}
       </ul>
       <div class="direct">
         <p>Prefere falar direto?</p>

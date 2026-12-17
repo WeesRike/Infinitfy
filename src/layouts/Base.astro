@@ -3,7 +3,7 @@ import '@/styles/global.css';
 import Header from '@/components/Header.astro';
 import Footer from '@/components/Footer.astro';
 import MobileCta from '@/components/MobileCta.astro';
-import { brand } from '@/config/site';
+import { brand, client, isPreview } from '@/config/site';
 import { businessNode, websiteNode, webPageNode, breadcrumbNode, graph } from '@/lib/seo/schema';
 
 interface Props {
@@ -19,12 +19,27 @@ interface Props {
   hideMobileCta?: boolean;
 }
 
-const { title, description, schema = [], breadcrumbs, noindex = false, ogImage = '/og/default.png', pageType, headerTone = 'dark', hideMobileCta = false } = Astro.props;
+const { title, description, schema = [], breadcrumbs, noindex: noindexProp = false, ogImage = '/og/default.png', pageType, headerTone = 'dark', hideMobileCta = false } = Astro.props;
 const site = Astro.site!;
+// Prévia de venda nunca vai para o Google
+const noindex = noindexProp || isPreview;
+const t = client.theme;
+const themeCss = t
+  ? `:root{${[
+      t.accent && `--ice:${t.accent}`,
+      t.accent2 && `--ice-2:${t.accent2}`,
+      t.accentInk && `--ice-ink:${t.accentInk}`,
+      t.heat && `--heat:${t.heat}`,
+      t.ink && `--ink:${t.ink}`,
+    ].filter(Boolean).join(';')}}`
+  : '';
 const cleanPath = Astro.url.pathname.replace(/(\/index)?\.html$/, '').replace(/\/$/, '') || '/';
-const canonical = new URL(cleanPath, site);
+// Respeita sites servidos numa subpasta (prévias: dominio.com/cliente/)
+const base = site.href.replace(/\/?$/, '/');
+const abs = (p: string) => new URL(p.replace(/^\//, ''), base);
+const canonical = abs(cleanPath);
 const fullTitle = title.includes(brand.name) ? title : `${title} | ${brand.titleSuffix}`;
-const og = new URL(ogImage, site).href;
+const og = abs(ogImage).href;
 
 const ld = graph(
   businessNode(site),
@@ -35,14 +50,14 @@ const ld = graph(
 );
 ---
 <!doctype html>
-<html lang="pt-BR" class="no-js">
+<html lang="pt-BR" class:list={['no-js', { preview: isPreview }]}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical.href} />
-    {noindex ? <meta name="robots" content="noindex, follow" /> : <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />}
+    {noindex ? <meta name="robots" content={isPreview ? 'noindex, nofollow' : 'noindex, follow'} /> : <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />}
 
     <link rel="preload" href="/fonts/bricolage.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="/fonts/instrument-sans.woff2" as="font" type="font/woff2" crossorigin />
@@ -52,8 +67,9 @@ const ld = graph(
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-    <link rel="manifest" href="/manifest.webmanifest" />
-    <link rel="sitemap" href="/sitemap-index.xml" />
+    {!isPreview && <link rel="manifest" href="/manifest.webmanifest" />}
+    {!isPreview && <link rel="sitemap" href="/sitemap-index.xml" />}
+    {themeCss && <style set:html={themeCss} />}
 
     <meta property="og:type" content={pageType === 'Article' ? 'article' : 'website'} />
     <meta property="og:locale" content="pt_BR" />

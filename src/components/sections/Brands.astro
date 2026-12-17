@@ -1,14 +1,27 @@
 ---
-/** Faixa de marcas atendidas — também captura buscas "conserto ar-condicionado LG" etc. */
-const brands = ['Daikin', 'LG', 'Samsung', 'Midea', 'Gree', 'Fujitsu', 'Elgin', 'Carrier', 'Springer', 'Consul', 'Electrolux', 'Hitachi', 'Philco', 'TCL'];
+/**
+ * Faixa de marcas — só com relação real (marcas atendidas ou parceria).
+ * Nunca usar logotipos oficiais: as marcas aparecem só em texto.
+ * Com poucas marcas, vira um selo estático em vez do letreiro corrido.
+ */
+import { client } from '@/config/site';
+const strip = client.brandsStrip!;
+const brands = strip.list;
+const marquee = brands.length >= 6;
 ---
-<section class="brands" aria-label="Marcas que atendemos">
-  <p class="label">Instalamos e consertamos todas as marcas</p>
-  <div class="track" aria-hidden="true">
-    <ul role="list">{brands.map((b) => <li>{b}</li>)}</ul>
-    <ul role="list">{brands.map((b) => <li>{b}</li>)}</ul>
-  </div>
-  <p class="sr-only">{brands.join(', ')}.</p>
+<section class="brands" aria-label={strip.label}>
+  <p class="label">{strip.label}</p>
+  {marquee ? (
+    <>
+      <div class="track" aria-hidden="true">
+        <ul role="list">{brands.map((b) => <li>{b}</li>)}</ul>
+        <ul role="list">{brands.map((b) => <li>{b}</li>)}</ul>
+      </div>
+      <p class="sr-only">{brands.join(', ')}.</p>
+    </>
+  ) : (
+    <ul role="list" class="static">{brands.map((b) => <li>{b}</li>)}</ul>
+  )}
 </section>
 <style>
   .brands { padding: 2.25rem 0; border-bottom: 1px solid var(--line); overflow: hidden; background: var(--paper); }
@@ -16,6 +29,8 @@ const brands = ['Daikin', 'LG', 'Samsung', 'Midea', 'Gree', 'Fujitsu', 'Elgin', 
   .track { display: flex; width: max-content; animation: marquee 40s linear infinite; mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent); }
   ul { display: flex; gap: clamp(2rem, 5vw, 4rem); padding-right: clamp(2rem, 5vw, 4rem); }
   li { font-family: var(--f-display); font-size: clamp(1.25rem, 1rem + 1.5vw, 1.9rem); font-weight: 600; letter-spacing: -0.03em; color: var(--mute); white-space: nowrap; }
+  .static { justify-content: center; flex-wrap: wrap; padding: 0 var(--gutter); }
+  .static li { color: var(--ink); }
   @keyframes marquee { to { transform: translateX(-50%); } }
   @media (prefers-reduced-motion: reduce) { .track { animation: none; flex-wrap: wrap; width: auto; justify-content: center; } }
 </style>

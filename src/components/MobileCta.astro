@@ -1,13 +1,14 @@
 ---
 import Icon from './ui/Icon.astro';
 import { whatsappLink } from '@/lib/format';
+import { leadMode } from '@/config/site';
 ---
 <!-- Barra de ação fixa na zona do polegar. Some quando o formulário está visível. -->
 <div class="mcta" data-mcta>
   <a class="btn btn-whats" href={whatsappLink()} target="_blank" rel="noopener" data-track="whatsapp_sticky">
     <Icon name="whatsapp" /> WhatsApp
   </a>
-  <a class="btn btn-ice" href="/orcamento" data-track="quote_sticky">Orçamento em 60s <Icon name="arrow" class="arrow" /></a>
+  <a class="btn btn-ice" href="/orcamento" data-track="quote_sticky">{leadMode === 'api' ? 'Orçamento em 60s' : 'Orçamento'} <Icon name="arrow" class="arrow" /></a>
 </div>
 
 <style>

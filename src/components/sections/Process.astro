@@ -1,19 +1,17 @@
 ---
-const steps = [
-  { t: 'Você conta o que precisa', d: 'Em 60 segundos pelo site ou no WhatsApp. Sem cadastro, sem ligação de vendedor insistente.' },
-  { t: 'Recebe o preço fechado', d: 'Orçamento por escrito em até 2 horas úteis. O valor que você aprova é o valor que você paga.' },
-  { t: 'Técnico identificado na porta', d: 'Nome, foto e horário confirmados antes. Uniforme, proteção para móveis e piso, limpeza ao sair.' },
-  { t: 'Garantia no seu bolso', d: 'Relatório com fotos e certificado de garantia digital. E a gente lembra você da próxima manutenção.' },
-];
+import { client } from '@/config/site';
+const { steps, title, lede } = client.process;
+import { em } from '@/lib/html';
+const html = em(title);
 ---
 <section class="process section dark grain" aria-labelledby="proc-title">
   <div class="wrap">
     <div class="section-head split">
       <div>
         <p class="eyebrow">Como funciona</p>
-        <h2 id="proc-title" class="h-section">Quatro passos. <span class="serif-em">Zero dor de cabeça.</span></h2>
+        <h2 id="proc-title" class="h-section" set:html={html} />
       </div>
-      <p class="lede">Do primeiro “oi” ao ar gelando, você sabe exatamente o que vai acontecer, quem vai aparecer e quanto vai custar.</p>
+      <p class="lede">{lede}</p>
     </div>
     <ol class="steps" role="list">
       {steps.map((s, i) => (

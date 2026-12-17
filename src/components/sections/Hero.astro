@@ -1,7 +1,10 @@
 ---
 import Icon from '../ui/Icon.astro';
-import { proof, contact } from '@/config/site';
+import { client } from '@/config/site';
 import { whatsappLink } from '@/lib/format';
+const { hero } = client;
+const d = hero.device;
+const [t1, hot, t2] = hero.title;
 ---
 <section class="hero dark grain" aria-labelledby="hero-title">
   <canvas class="flow" data-flow aria-hidden="true"></canvas>
@@ -10,49 +13,45 @@ import { whatsappLink } from '@/lib/format';
   <div class="wrap inner">
     <div class="copy">
       <h1 id="hero-title">
-        <span class="kicker">Ar-condicionado em {contact.address.city}: instalação, manutenção e higienização</span>
-        <span class="display">Deixe o <span class="hot">verão</span> do lado de fora.</span>
+        <span class="kicker">{hero.kicker}</span>
+        <span class="display">{t1}<span class="hot">{hot}</span>{t2}</span>
       </h1>
-      <p class="lede">
-        Técnicos próprios, preço fechado antes de começar e garantia de {proof.warrantyMonths} meses por escrito.
-        Você liga o ar — e esquece que ele existe.
-      </p>
+      <p class="lede">{hero.lede}</p>
       <div class="ctas">
-        <a class="btn btn-ice btn-lg" href="/orcamento" data-track="quote_hero">Orçamento grátis em 60s <Icon name="arrow" class="arrow" /></a>
+        <a class="btn btn-ice btn-lg" href="/orcamento" data-track="quote_hero">{hero.cta} <Icon name="arrow" class="arrow" /></a>
         <a class="btn btn-ghost btn-lg" href={whatsappLink()} target="_blank" rel="noopener" data-track="whatsapp_hero"><Icon name="whatsapp" /> Falar agora</a>
       </div>
       <ul class="proof" role="list">
-        <li><span class="stars" aria-hidden="true">★★★★★</span> <strong>{proof.googleRating.toLocaleString('pt-BR')}</strong> no Google · {proof.googleReviews} avaliações</li>
-        <li><Icon name="clock" size={18} /> Técnico em até {proof.responseHours}h úteis</li>
-        <li><Icon name="shield" size={18} /> {proof.warrantyMonths} meses de garantia</li>
+        {hero.proof.map((p) => (
+          <li>
+            {p.icon === 'star' ? <span class="stars" aria-hidden="true">★★★★★</span> : <Icon name={p.icon} size={18} />}
+            {p.strong && <strong>{p.strong}</strong>} {p.text}
+          </li>
+        ))}
       </ul>
     </div>
-
-    <figure class="device" aria-label="Painel de temperatura: de 34 graus lá fora para 23 graus dentro de casa">
+    <figure class="device" aria-label={`Painel de temperatura: ${d.outLabel} ${d.outValue}, ${d.temp}${d.unit} dentro`}>
       <div class="lcd">
         <div class="row top">
-          <span class="mode"><span class="dot pulse"></span> Modo conforto</span>
-          <span class="out">Lá fora <b class="num">34°</b></span>
+          <span class="mode"><span class="dot pulse"></span> {d.mode}</span>
+          <span class="out">{d.outLabel} <b class="num">{d.outValue}</b></span>
         </div>
-        <div class="temp num" aria-hidden="true"><span data-count-from="34" data-count-to="23">23</span><sup>°C</sup></div>
-        <p class="caption">Sua casa, depois da Zéfiro.</p>
+        <div class="temp num" aria-hidden="true"><span data-count-from={d.tempFrom} data-count-to={d.temp}>{d.temp}</span><sup>{d.unit}</sup></div>
+        <p class="caption">{d.caption}</p>
         <ul class="feat" role="list">
-          <li><Icon name="wind" size={16} /> Silencioso</li>
-          <li><Icon name="sparkle" size={16} /> Ar higienizado</li>
-          <li><Icon name="leaf" size={16} /> Inverter</li>
+          {d.feats.map((f) => <li><Icon name={f.icon} size={16} /> {f.text}</li>)}
         </ul>
       </div>
-      <figcaption class="sr-only">De 34 °C para 23 °C.</figcaption>
+      <figcaption class="sr-only">De {d.tempFrom} {d.unit} para {d.temp} {d.unit}.</figcaption>
     </figure>
   </div>
-
-  <a href="#termostato" class="scroll" aria-label="Rolar para a próxima seção"><Icon name="arrow-down" size={18} /></a>
+  <a href={client.features.thermostat ? '#termostato' : '#servicos'} class="scroll" aria-label="Rolar para a próxima seção"><Icon name="arrow-down" size={18} /></a>
 </section>
 
 <style>
   .hero {
     position: relative; min-height: 100svh; display: grid; align-items: end; overflow: hidden; isolation: isolate;
-    padding: calc(68px + env(safe-area-inset-top) + 2.5rem) 0 clamp(3rem, 8vw, 6rem);
+    padding: calc(68px + var(--pv, 0px) + env(safe-area-inset-top) + 2.5rem) 0 clamp(3rem, 8vw, 6rem);
     background:
       radial-gradient(120% 80% at 85% 0%, rgb(95 208 245 / 0.18), transparent 60%),
       radial-gradient(90% 70% at 0% 100%, rgb(255 107 61 / 0.14), transparent 60%),

@@ -5,7 +5,7 @@ import Services from '@/components/sections/Services.astro';
 import Plans from '@/components/sections/Plans.astro';
 import Guarantee from '@/components/sections/Guarantee.astro';
 import FinalCta from '@/components/sections/FinalCta.astro';
-import { services } from '@/config/site';
+import { services, client, features, plans } from '@/config/site';
 
 const crumbs = [{ name: 'Serviços', href: '/servicos' }];
 const itemList = {
@@ -14,19 +14,19 @@ const itemList = {
 };
 ---
 <Base
-  title="Serviços de ar-condicionado e climatização em São Paulo"
-  description="Instalação, manutenção preventiva, higienização, conserto, PMOC e projetos VRF. Preço de partida publicado, escopo por escrito e garantia em todos os serviços."
+  title={client.seo.servicesPage.title}
+  description={client.seo.servicesPage.description}
   breadcrumbs={crumbs}
   schema={[itemList]}
 >
   <PageHero
     eyebrow="Serviços"
-    title="Um único responsável pelo <em>seu conforto térmico</em>."
-    lede="Do split do quarto ao VRF do escritório: mesma equipe, mesmo padrão, mesma garantia por escrito."
+    title={client.servicesSection.pageTitle}
+    lede={client.servicesSection.pageLede}
     crumbs={crumbs}
   />
-  <Services title="Escolha o serviço — ou peça um diagnóstico e a gente indica." />
-  <Plans />
-  <Guarantee />
+  <Services title="Escolha o serviço — ou chame no WhatsApp e a gente indica." />
+  {plans.length > 0 && <Plans />}
+  {features.guarantee && client.guarantee && <Guarantee />}
   <FinalCta />
 </Base>

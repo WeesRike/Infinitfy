@@ -5,7 +5,7 @@ import Plans from '@/components/sections/Plans.astro';
 import Compare from '@/components/sections/Compare.astro';
 import Faq from '@/components/sections/Faq.astro';
 import FinalCta from '@/components/sections/FinalCta.astro';
-import { plans } from '@/config/site';
+import { plans, client, features } from '@/config/site';
 import { faqNode } from '@/lib/seo/schema';
 
 const crumbs = [{ name: 'Planos de manutenção', href: '/planos-de-manutencao' }];
@@ -27,7 +27,7 @@ const offers = plans.filter((p) => p.priceMonthly).map((p) => ({
 >
   <PageHero eyebrow="Planos" title="Ar-condicionado sempre revisado, <em>sem precisar lembrar</em>." lede="A gente agenda, aparece, revisa, higieniza e manda o relatório. Você só sente o ar limpo." crumbs={crumbs} cta={false} />
   <Plans headingId="plans-page-title" />
-  <Compare />
+  {features.compare && client.compare && <Compare />}
   <Faq items={items} title="Dúvidas sobre os planos" />
   <FinalCta />
 </Base>

@@ -6,7 +6,8 @@ import Services from '@/components/sections/Services.astro';
 import Testimonials from '@/components/sections/Testimonials.astro';
 import QuoteSection from '@/components/sections/QuoteSection.astro';
 import Faq from '@/components/sections/Faq.astro';
-import { areas, faq, proof, type Area } from '@/config/site';
+import { areas, faq, client, type Area } from '@/config/site';
+import { em } from '@/lib/html';
 import { faqNode } from '@/lib/seo/schema';
 
 export function getStaticPaths() {
@@ -15,20 +16,31 @@ export function getStaticPaths() {
 const { area } = Astro.props as { area: Area };
 const url = new URL(`/atendimento/${area.slug}`, Astro.site);
 const crumbs = [{ name: 'Áreas atendidas', href: '/areas-atendidas' }, { name: area.name, href: `/atendimento/${area.slug}` }];
+const regiao = area.prep === 'em' ? area.name : `${area.prep === 'no' ? 'do' : 'da'} ${area.name}`;
 const localFaq = [
-  { q: `Vocês atendem em ${area.neighborhoods.slice(0, 3).join(', ')}?`, a: `Sim. Atendemos toda a região ${area.prep === 'no' ? 'do' : 'da'} ${area.name}, incluindo ${area.neighborhoods.join(', ')}. Tempo médio de chegada para conserto: ${area.eta}.` },
+  ...(area.neighborhoods.length
+    ? [{
+        q: `Vocês atendem ${area.neighborhoods.slice(0, 3).join(', ')}?`,
+        a: `Sim. Atendemos ${area.prep === 'em' ? '' : 'a região '}${regiao}, incluindo ${area.neighborhoods.join(', ')}.${area.eta ? ` Tempo médio de chegada para conserto: ${area.eta}.` : ''}`,
+      }]
+    : []),
+  ...(area.nearby?.length
+    ? [{ q: `Vocês atendem ${area.nearby.slice(0, 3).join(', ')}?`, a: `Atendemos cidades próximas como ${area.nearby.join(', ')}. Chame no WhatsApp ${client.contact.whatsappDisplay} e confirme o atendimento no seu endereço.` }]
+    : []),
   ...faq.slice(0, 4),
 ];
+const kw = client.seo.knowsAbout[0] ?? 'Ar-condicionado';
+const svcNames = client.services.map((s) => s.name.toLowerCase());
 ---
 <Base
-  title={`Ar-condicionado ${area.prep} ${area.name} (${area.city}) — instalação e manutenção`}
-  description={`Instalação, manutenção, higienização e conserto de ar-condicionado ${area.prep} ${area.name}: ${area.neighborhoods.slice(0, 5).join(', ')}. Técnico em ${area.eta}, preço fechado e garantia de ${proof.warrantyMonths} meses.`}
+  title={area.prep === 'em' ? `${client.brand.name} ${area.prep} ${area.name}: ${svcNames.slice(0, 3).join(', ')}` : `${kw} ${area.prep} ${area.name} (${area.city})`}
+  description={`${client.brand.about} Atendimento ${area.prep} ${area.name}: ${area.neighborhoods.slice(0, 5).join(', ')}.`}
   breadcrumbs={crumbs}
   schema={[faqNode(localFaq, url)]}
 >
   <PageHero
     eyebrow={`Atendimento local · ${area.city}`}
-    title={`Ar-condicionado ${area.prep} <em>${area.name}</em>`}
+    title={`Atendimento ${area.prep} <em>${area.name}</em>`}
     lede={area.highlight}
     crumbs={crumbs}
   />
@@ -37,19 +49,29 @@ const localFaq = [
     <div class="wrap grid">
       <div>
         <p class="eyebrow">Conhecemos a região</p>
-        <h2 id="local-title" class="h-section">Técnico na sua porta em <span class="serif-em">{area.eta}</span>.</h2>
+        <h2 id="local-title" class="h-section" set:html={em(area.eta ? `Técnico na sua porta em <em>${area.eta}</em>.` : `Atendimento ${area.prep} <em>${area.name}</em> e região.`)} />
         <p class="lede">{area.intro}</p>
       </div>
       <div class="hoods">
-        <p class="h"><Icon name="pin" size={18} /> Bairros atendidos</p>
-        <ul role="list">{area.neighborhoods.map((n) => <li>{n}</li>)}</ul>
+        {area.neighborhoods.length > 0 && (
+          <>
+            <p class="h"><Icon name="pin" size={18} /> {area.neighborhoodsLabel ?? 'Bairros atendidos'}</p>
+            <ul role="list">{area.neighborhoods.map((n) => <li>{n}</li>)}</ul>
+          </>
+        )}
+        {area.nearby && area.nearby.length > 0 && (
+          <>
+            <p class="h near"><Icon name="pin" size={18} /> {area.nearbyLabel ?? 'Cidades próximas (confirme pelo WhatsApp)'}</p>
+            <ul role="list" class="nearby">{area.nearby.map((n) => <li>{n}</li>)}</ul>
+          </>
+        )}
       </div>
     </div>
   </section>
 
   <Services title={`Serviços disponíveis ${area.prep} ${area.name}.`} />
   <Testimonials />
-  <QuoteSection title={`Orçamento ${area.prep} ${area.name} em 60 segundos.`} />
+  <QuoteSection title={`Orçamento ${area.prep} ${area.name}${client.leadMode === 'api' ? ' em 60 segundos' : ' pelo WhatsApp'}.`} />
   <Faq items={localFaq} title={`Dúvidas de quem mora ${area.prep} ${area.name}`} />
 </Base>
 <style>
@@ -58,6 +80,8 @@ const localFaq = [
   .h { display: flex; align-items: center; gap: 0.5rem; font-weight: 650; margin-bottom: 1.25rem; }
   .h :global(svg) { color: var(--ice-2); }
   .hoods ul { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+  .h.near { margin-top: 1.75rem; }
+  .hoods .nearby li { background: transparent; border: 1px dashed var(--line); }
   .hoods li { padding: 0.5rem 0.9rem; border-radius: 999px; background: var(--paper-2); font-size: var(--t-sm); font-weight: 550; }
   @media (min-width: 960px) { .grid { grid-template-columns: 1.3fr 1fr; } }
 </style>

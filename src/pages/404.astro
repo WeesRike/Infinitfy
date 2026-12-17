@@ -8,7 +8,7 @@ import { services } from '@/config/site';
     <div class="wrap inner">
       <p class="code num">4<span>0</span>4</p>
       <h1>Essa página evaporou.</h1>
-      <p class="lede">O link pode ter mudado. Mas a gente continua aqui pra deixar sua casa a 23°.</p>
+      <p class="lede">O link pode ter mudado. Mas a gente continua aqui: escolha um serviço ou peça seu orçamento.</p>
       <div class="ctas">
         <a class="btn btn-ice btn-lg" href="/">Voltar ao início <Icon name="arrow" class="arrow" /></a>
         <a class="btn btn-ghost btn-lg" href="/orcamento">Pedir orçamento</a>
@@ -18,7 +18,7 @@ import { services } from '@/config/site';
   </section>
 </Base>
 <style>
-  .nf { min-height: 100svh; display: grid; align-items: center; padding: calc(68px + 3rem) 0 4rem; position: relative; overflow: hidden; }
+  .nf { min-height: 100svh; display: grid; align-items: center; padding: calc(68px + var(--pv, 0px) + 3rem) 0 4rem; position: relative; overflow: hidden; }
   .inner { position: relative; z-index: 1; display: grid; gap: 1.25rem; justify-items: start; }
   .code { font-size: var(--t-mega); line-height: 0.8; font-weight: 300; color: var(--frost); }
   .code span { color: var(--ice); }

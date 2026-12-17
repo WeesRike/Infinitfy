@@ -1,4 +1,4 @@
-import { contact, brand } from '@/config/site';
+import { contact, whatsappGreeting } from '@/config/site';
 
 const brl = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL', maximumFractionDigits: 0 });
 const num = new Intl.NumberFormat('pt-BR');
@@ -9,7 +9,7 @@ export const formatBtu = (v: number) => `${num.format(v)} BTUs`;
 
 /** Link de WhatsApp com mensagem pré-preenchida — o CTA que mais converte no Brasil. */
 export function whatsappLink(message?: string) {
-  const text = message ?? `Olá, ${brand.name}! Vim pelo site e quero um orçamento.`;
+  const text = message ?? whatsappGreeting;
   return `https://wa.me/${contact.whatsappE164}?text=${encodeURIComponent(text)}`;
 }
 

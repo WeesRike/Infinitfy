@@ -14,7 +14,8 @@
     "start": "node --disable-warning=ExperimentalWarning server.mjs",
     "check": "astro check",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "export:preview": "node scripts/export-preview.mjs"
   },
   "dependencies": {
     "@astrojs/node": "^11.2.1",

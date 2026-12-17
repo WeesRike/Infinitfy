@@ -1,25 +1,22 @@
 ---
-import { proof } from '@/config/site';
+import { client } from '@/config/site';
 import { formatNumber } from '@/lib/format';
-const items = [
-  { value: proof.installs, suffix: '+', label: 'aparelhos instalados e mantidos' },
-  { value: proof.yearsActive, suffix: ' anos', label: 'climatizando São Paulo' },
-  { value: proof.googleRating, suffix: '★', label: `nota média em ${proof.googleReviews} avaliações no Google`, decimals: 1 },
-  { value: proof.responseHours, suffix: 'h', label: 'tempo máximo de chegada para conserto', prefix: 'até ' },
-];
+const { manifesto, items } = client.stats;
 ---
 <section class="stats" aria-label="Números da empresa">
   <div class="wrap">
-    <p class="manifesto reveal">
-      A gente não vende ar-condicionado. A gente vende <em>o silêncio</em> de um aparelho bem instalado, <em>o sono</em> de uma noite a 23° e <em>a tranquilidade</em> de saber que tem garantia por escrito.
-    </p>
+    <p class="manifesto reveal" set:html={manifesto} />
     <dl class="grid">
       {items.map((it) => (
         <div class="stat reveal">
           <dt class="sr-only">{it.label}</dt>
           <dd class="value num">
             {it.prefix && <small>{it.prefix}</small>}
-            <span data-countup={it.value} data-decimals={it.decimals ?? 0}>{it.decimals ? it.value.toLocaleString('pt-BR', { minimumFractionDigits: 1 }) : formatNumber(it.value)}</span>{it.suffix}
+            {typeof it.value === 'number' ? (
+              <span data-countup={it.value} data-decimals={it.decimals ?? 0}>{it.decimals ? it.value.toLocaleString('pt-BR', { minimumFractionDigits: it.decimals }) : formatNumber(it.value)}</span>
+            ) : (
+              <span class="word">{it.value}</span>
+            )}{it.suffix}
           </dd>
           <dd class="label" aria-hidden="true">{it.label}</dd>
         </div>
@@ -35,6 +32,7 @@ const items = [
   .stat { border-top: 1px solid var(--line); padding-top: 1.25rem; }
   .value { font-size: clamp(2.4rem, 1.4rem + 4vw, 4.5rem); font-weight: 500; line-height: 1; }
   .value small { font-size: 0.35em; font-weight: 600; letter-spacing: 0; color: var(--mute); margin-right: 0.2em; }
+  .value .word { font-size: 0.62em; letter-spacing: -0.03em; }
   .label { color: var(--mute); font-size: var(--t-sm); margin-top: 0.6rem; max-width: 22ch; }
   @media (min-width: 900px) { .grid { grid-template-columns: repeat(4, 1fr); } .manifesto { font-size: var(--t-2xl); } }
 </style>

@@ -8,9 +8,10 @@ import Faq from '@/components/sections/Faq.astro';
 import Services from '@/components/sections/Services.astro';
 import QuoteSection from '@/components/sections/QuoteSection.astro';
 import Compare from '@/components/sections/Compare.astro';
-import { services, faq as generalFaq, contact, type Service } from '@/config/site';
+import { services, faq as generalFaq, client, features, showPrices, type Service } from '@/config/site';
 import { serviceNode, faqNode } from '@/lib/seo/schema';
 import { formatBRL, whatsappLink } from '@/lib/format';
+import { em } from '@/lib/html';
 
 export function getStaticPaths() {
   return services.map((s) => ({ params: { slug: s.slug }, props: { service: s } }));
@@ -18,32 +19,34 @@ export function getStaticPaths() {
 
 const { service } = Astro.props as { service: Service };
 const url = new URL(`/servicos/${service.slug}`, Astro.site);
-const faqs = [...service.faq, ...generalFaq.slice(1, 4)];
+const faqs = [...(service.faq ?? []), ...generalFaq.slice(0, 3)];
 const crumbs = [{ name: 'Serviços', href: '/servicos' }, { name: service.name, href: `/servicos/${service.slug}` }];
-const title = `${service.keyword} em ${contact.address.city}`;
+const title = `${service.keyword} em ${client.seo.region}`;
 ---
 <Base
-  title={`${title} — preço e garantia`}
+  title={showPrices ? `${title} — preço e garantia` : title}
   description={service.metaDescription}
   breadcrumbs={crumbs}
   schema={[serviceNode(service, url, Astro.site!), faqNode(faqs, url)]}
 >
   <PageHero
     eyebrow={service.name}
-    title={`${service.keyword} <em>em ${contact.address.city}</em>`}
-    lede={`${service.promise} ${service.short}`}
+    title={`${service.keyword} <em>em ${client.seo.region}</em>`}
+    lede={[service.promise, service.short].filter(Boolean).join(' ')}
     crumbs={crumbs}
     cta={false}
   >
     <div class="offer">
-      <div class="price">
-        {service.priceFrom ? (
-          <><small>a partir de</small><strong class="num">{formatBRL(service.priceFrom)}</strong><span>{service.priceUnit}</span></>
-        ) : (
-          <><small>investimento</small><strong>Sob medida</strong><span>{service.priceUnit}</span></>
-        )}
-      </div>
-      <div class="meta"><Icon name="clock" size={18} /> {service.duration}</div>
+      {showPrices && (
+        <div class="price">
+          {service.priceFrom ? (
+            <><small>a partir de</small><strong class="num">{formatBRL(service.priceFrom)}</strong><span>{service.priceUnit}</span></>
+          ) : (
+            <><small>investimento</small><strong>Sob medida</strong><span>{service.priceUnit}</span></>
+          )}
+        </div>
+      )}
+      {service.duration && <div class="meta"><Icon name="clock" size={18} /> {service.duration}</div>}
       <div class="ctas">
         <a class="btn btn-ice btn-lg" href={`/orcamento?servico=${service.slug}`} data-track={`quote_service_${service.slug}`}>Pedir orçamento <Icon name="arrow" class="arrow" /></a>
         <a class="btn btn-ghost btn-lg" href={whatsappLink(`Olá! Quero um orçamento de ${service.name.toLowerCase()}.`)} target="_blank" rel="noopener"><Icon name="whatsapp" /> WhatsApp</a>
@@ -63,25 +66,27 @@ const title = `${service.keyword} em ${contact.address.city}`;
     </section>
   )}
 
+  {service.includes && (
   <section class="includes section" aria-labelledby="inc-title">
     <div class="wrap grid">
       <div>
         <p class="eyebrow">O que está incluso</p>
-        <h2 id="inc-title" class="h-section">Escopo por escrito. <span class="serif-em">Nada fica no “depois a gente vê”.</span></h2>
-        <p class="lede">{service.forWho}</p>
+        <h2 id="inc-title" class="h-section" set:html={em(service.includesTitle ?? 'O que o serviço <em>envolve</em>.')} />
+        {service.forWho && <p class="lede">{service.forWho}</p>}
       </div>
       <ol role="list" class="inc">
         {service.includes.map((i) => <li class="reveal"><Icon name="check" size={20} /> {i}</li>)}
       </ol>
     </div>
   </section>
+  )}
 
-  {service.slug === 'instalacao-de-ar-condicionado' || service.slug === 'conserto-de-ar-condicionado' ? <Compare /> : null}
+  {service.compare && features.compare && client.compare ? <Compare /> : null}
   <Process />
-  <Guarantee />
-  <QuoteSection title={`Orçamento de ${service.name.toLowerCase()} em 60 segundos.`} />
+  {features.guarantee && client.guarantee && <Guarantee />}
+  <QuoteSection title={`Orçamento de ${service.name.toLowerCase()}${client.leadMode === 'api' ? ' em 60 segundos' : ' pelo WhatsApp'}.`} />
   <Faq items={faqs} title={`Dúvidas sobre ${service.name.toLowerCase()}`} />
-  <Services title="Outros serviços que fazemos com o mesmo padrão." exclude={service.slug} />
+  {services.length > 1 && <Services title="Outros serviços que fazemos com o mesmo padrão." exclude={service.slug} />}
 </Base>
 
 <style>
