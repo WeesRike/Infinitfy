@@ -11,6 +11,7 @@ import { defineClient, type Service } from '../src/config/types';
 
 const NAME = 'ClimatizaMaas';
 const CITY = 'Blumenau';
+const REGIAO = 'Blumenau e região';
 const WHATS = '(47) 98478-0522';
 
 const sinaisConserto = ['Parou de gelar', 'Está pingando água', 'Barulho diferente', 'Desarma o disjuntor', 'Cheiro de mofo ou queimado'];
@@ -21,7 +22,7 @@ const services: Service[] = [
     name: 'Instalação',
     short: 'Instalação de split com acabamento caprichado e limpeza do local no fim.',
     keyword: 'Instalação de ar-condicionado',
-    metaDescription: `Instalação de ar-condicionado split em ${CITY} com a ${NAME}: acabamento caprichado, pontualidade e local limpo no fim do serviço. Orçamento pelo WhatsApp.`,
+    metaDescription: `Instalação de ar-condicionado split em ${REGIAO} com a ${NAME}: acabamento caprichado, pontualidade e local limpo no fim do serviço. Orçamento pelo WhatsApp.`,
     promise: 'Ar-condicionado instalado com cuidado e sem sujeira.',
     icon: 'install',
     faq: [
@@ -34,7 +35,7 @@ const services: Service[] = [
     name: 'Manutenção e limpeza',
     short: 'Limpeza e higienização para o aparelho gelar bem e gastar menos energia.',
     keyword: 'Manutenção e limpeza de ar-condicionado',
-    metaDescription: `Manutenção, limpeza e higienização de ar-condicionado em ${CITY} com a ${NAME}. Aparelho gelando bem, ar mais limpo e menos gasto de energia.`,
+    metaDescription: `Manutenção, limpeza e higienização de ar-condicionado em ${REGIAO} com a ${NAME}. Aparelho gelando bem, ar mais limpo e menos gasto de energia.`,
     promise: 'Ar gelando bem, ar limpo e conta de luz sob controle.',
     icon: 'sparkle',
     signs: ['Está gelando menos', 'A conta de luz subiu', 'Cheiro de mofo ao ligar', 'Pingando água', 'Faz tempo que não limpa'],
@@ -48,7 +49,7 @@ const services: Service[] = [
     name: 'Conserto',
     short: 'Parou de gelar, pinga ou deu problema elétrico? Diagnóstico e solução no local.',
     keyword: 'Conserto de ar-condicionado',
-    metaDescription: `Conserto de ar-condicionado em ${CITY}: parou de gelar, está pingando ou com problema elétrico? A ${NAME} faz o diagnóstico e resolve no local. Chame no WhatsApp.`,
+    metaDescription: `Conserto de ar-condicionado em ${REGIAO}: parou de gelar, está pingando ou com problema elétrico? A ${NAME} faz o diagnóstico e resolve no local. Chame no WhatsApp.`,
     promise: 'Seu ar-condicionado funcionando de novo.',
     icon: 'wrench',
     signs: sinaisConserto,
@@ -62,7 +63,7 @@ const services: Service[] = [
     name: 'Venda de aparelhos',
     short: 'Ar-condicionado novo com instalação, incluindo a linha TCL.',
     keyword: 'Venda de ar-condicionado com instalação',
-    metaDescription: `Compre ar-condicionado com instalação em ${CITY}. A ${NAME} é parceira autorizada TCL e entrega o aparelho instalado. Orçamento pelo WhatsApp.`,
+    metaDescription: `Compre ar-condicionado com instalação em ${REGIAO}. A ${NAME} é parceira autorizada TCL e entrega o aparelho instalado. Orçamento pelo WhatsApp.`,
     promise: 'Aparelho novo, do tamanho certo, já instalado.',
     icon: 'snow',
     faq: [
@@ -81,7 +82,7 @@ export default defineClient({
   brand: {
     name: NAME,
     fullName: NAME,
-    tagline: 'Ar-condicionado em Blumenau.',
+    tagline: 'Ar-condicionado em Blumenau e região.',
     titleSuffix: NAME,
     logoWord: 'climatizamaas',
     about: 'Instalação, manutenção, conserto e venda de ar-condicionado em Blumenau e região.',
@@ -97,14 +98,14 @@ export default defineClient({
   },
   proof: { googleRating: 5, googleReviews: 190, emitRatingSchema: false },
   seo: {
-    region: CITY,
+    region: REGIAO,
     home: {
-      title: `Ar-condicionado em ${CITY}: instalação, manutenção e venda | ${NAME}`,
-      description: `Instalação, manutenção, conserto e venda de ar-condicionado em ${CITY} e região. Mais de 12 anos de experiência, parceira autorizada TCL e nota 5,0 no Google.`,
+      title: `Ar-condicionado em ${REGIAO}: instalação, manutenção e venda | ${NAME}`,
+      description: `Instalação, manutenção, conserto e venda de ar-condicionado em ${REGIAO}. Mais de 12 anos de experiência, parceira autorizada TCL e nota 5,0 no Google.`,
     },
     servicesPage: {
-      title: `Serviços de ar-condicionado em ${CITY}`,
-      description: `Instalação, manutenção e limpeza, conserto e venda de ar-condicionado em ${CITY} com a ${NAME}. Orçamento pelo WhatsApp.`,
+      title: `Serviços de ar-condicionado em ${REGIAO}`,
+      description: `Instalação, manutenção e limpeza, conserto e venda de ar-condicionado em ${REGIAO} com a ${NAME}. Orçamento pelo WhatsApp.`,
     },
     areasPage: {
       title: `Área atendida — ar-condicionado em ${CITY} e região`,
@@ -113,9 +114,9 @@ export default defineClient({
     knowsAbout: ['Ar-condicionado split', 'Instalação de ar-condicionado', 'Limpeza de ar-condicionado', 'Conserto de ar-condicionado', 'TCL'],
   },
   hero: {
-    kicker: `Ar-condicionado em ${CITY}: instalação, manutenção e venda`,
+    kicker: `Ar-condicionado em ${REGIAO}: instalação, manutenção e venda`,
     title: ['Ar-condicionado instalado com ', 'cuidado', ' e sem sujeira.'],
-    lede: `Instalação, manutenção, conserto e venda de ar-condicionado em ${CITY}. Mais de 12 anos de experiência e nota máxima no Google.`,
+    lede: `Instalação, manutenção, conserto e venda de ar-condicionado em ${REGIAO}. Mais de 12 anos de experiência e nota máxima no Google.`,
     cta: 'Pedir orçamento',
     proof: [
       { icon: 'star', strong: '5,0', text: 'no Google · 190 avaliações' },
@@ -149,7 +150,7 @@ export default defineClient({
       { value: 5, decimals: 1, suffix: '★', label: 'nota no Google' },
       { value: 190, label: 'avaliações de clientes' },
       { value: 12, prefix: 'mais de ', suffix: ' anos', label: 'de experiência' },
-      { value: CITY, label: 'e região' },
+      { value: REGIAO, label: 'onde atendemos' },
     ],
   },
   servicesSection: {
@@ -223,7 +224,7 @@ export default defineClient({
       nearbyLabel: 'Cidades próximas (confirme pelo WhatsApp)',
       nearby: ['Gaspar', 'Pomerode', 'Indaial', 'Timbó'],
       intro: `A ${NAME} fica no Salto Weissbach e atende ${CITY} e região. Não achou o seu bairro? Chame no WhatsApp e confirme se atendemos o seu endereço.`,
-      highlight: `Instalação, manutenção, conserto e venda de ar-condicionado em ${CITY}.`,
+      highlight: `Instalação, manutenção, conserto e venda de ar-condicionado em ${REGIAO}.`,
     },
   ],
   areasPage: { title: `Atendemos <em>${CITY} e região</em>.`, lede: 'Não achou o seu bairro? Chame no WhatsApp e confirme se atendemos o seu endereço.' },

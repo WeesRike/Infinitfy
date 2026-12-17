@@ -32,7 +32,7 @@ const { manifesto, items } = client.stats;
   .stat { border-top: 1px solid var(--line); padding-top: 1.25rem; }
   .value { font-size: clamp(2.4rem, 1.4rem + 4vw, 4.5rem); font-weight: 500; line-height: 1; }
   .value small { font-size: 0.35em; font-weight: 600; letter-spacing: 0; color: var(--mute); margin-right: 0.2em; }
-  .value .word { font-size: 0.62em; letter-spacing: -0.03em; }
+  .value .word { display: inline-block; font-size: 0.62em; line-height: 1.08; letter-spacing: -0.03em; }
   .label { color: var(--mute); font-size: var(--t-sm); margin-top: 0.6rem; max-width: 22ch; }
   @media (min-width: 900px) { .grid { grid-template-columns: repeat(4, 1fr); } .manifesto { font-size: var(--t-2xl); } }
 </style>
