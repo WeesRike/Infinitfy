@@ -68,7 +68,7 @@ Novo cliente: copie `clients/climatizamaas.ts`, troque os dados e rode com `CLIE
 
 | Chave | O que faz |
 |---|---|
-| `preview: { by: 'Acoolmeia' }` | faixa "Prévia criada pela…" no topo e página fora do Google (noindex) |
+| `preview: { by: 'Coolmeia' }` | faixa "Prévia criada pela…" no topo e página fora do Google (noindex) |
 | `leadMode: 'whatsapp'` | o formulário monta a mensagem e abre o WhatsApp (não precisa de servidor) |
 | `leadMode: 'api'` | backend completo de leads, painel `/admin` e notificações |
 | `showPrices` | mostra ou esconde preços em serviços e calculadora |

@@ -74,7 +74,7 @@ const services: Service[] = [
 
 export default defineClient({
   id: 'climatizamaas',
-  preview: { by: 'Acoolmeia' },
+  preview: { by: 'Coolmeia' },
   leadMode: 'whatsapp',
   showPrices: false,
   features: { thermostat: true, calculator: true, compare: false, guarantee: false, plans: false, blog: false },
@@ -137,7 +137,12 @@ export default defineClient({
       ],
     },
   },
-  brandsStrip: { label: 'Parceira autorizada', list: ['TCL'] },
+  // ⚠️ Confirmar com o cliente quais marcas ele instala e conserta. Só a TCL (parceria) é verificada.
+  brandsStrip: {
+    highlight: 'Parceira autorizada TCL',
+    label: 'Instalação e manutenção das principais marcas',
+    list: ['TCL', 'LG', 'Samsung', 'Midea', 'Gree', 'Daikin', 'Elgin', 'Carrier', 'Springer', 'Consul', 'Electrolux', 'Fujitsu', 'Philco', 'Agratto'],
+  },
   stats: {
     manifesto: `Nota 5,0 em 190 avaliações não acontece por acaso. Os clientes da ${NAME} falam sempre das mesmas coisas: <em>atendimento rápido</em>, <em>pontualidade</em> e <em>o local limpo</em> no fim do serviço.`,
     items: [

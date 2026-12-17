@@ -179,7 +179,11 @@ export interface ClientConfig {
       feats: { icon: IconName; text: string }[];
     };
   };
-  brandsStrip?: { label: string; list: string[] };
+  /**
+   * Faixa de marcas. `highlight` é o selo de parceria (ex.: "Parceira autorizada TCL").
+   * A lista só pode ter marcas com que a empresa realmente trabalha.
+   */
+  brandsStrip?: { label: string; list: string[]; highlight?: string };
   stats: { manifesto: Html; items: Stat[] };
   servicesSection: { title: string; lede: string; pageTitle: Html; pageLede: string };
   services: Service[];
