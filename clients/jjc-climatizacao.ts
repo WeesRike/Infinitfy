@@ -2,11 +2,11 @@
  * Cliente: JJC Climatização — Blumenau (SC). PRÉVIA DE VENDA.
  *
  * Fonte dos dados: Perfil da Empresa no Google (horário, serviços, sem endereço
- * físico: atende a domicílio) e site da empresa (número de avaliações no Google
- * exibido no widget do site). Nada aqui foi inventado:
- *  • sem preços e sem nota em número (a nota exata ainda não foi conferida);
- *  • sem depoimentos: só temos resumos das avaliações, não o texto original.
- *    Quando chegar o texto exato do Google, preencher testimonials.items;
+ * físico: atende a domicílio) e site atual da empresa, jjcclimatizacao.com.br
+ * (264 avaliações e os textos das avaliações do Google, pelo widget Trustindex).
+ * Nada aqui foi inventado:
+ *  • sem preços e sem nota em número (o site só mostra "EXCELENTE");
+ *  • depoimentos são textos reais do Google, sem edição;
  *  • cidades vizinhas aparecem como "confirme pelo WhatsApp".
  */
 import { defineClient, type Service } from '../src/config/types';
@@ -70,13 +70,14 @@ const services: Service[] = [
   {
     slug: 'pmoc',
     name: 'PMOC para empresas',
-    short: 'Elaboração do Plano de Manutenção, Operação e Controle para empresas.',
+    short: 'PMOC para empresas, comércios, condomínios e órgãos públicos, com laudo e ART.',
     keyword: 'PMOC em Blumenau',
     metaDescription: `Elaboração de PMOC (Plano de Manutenção, Operação e Controle) para empresas em ${REGIAO} com a ${NAME}.`,
     promise: 'Sua empresa com o PMOC em dia.',
     icon: 'clipboard',
     faq: [
-      { q: 'O que é o PMOC?', a: 'É o Plano de Manutenção, Operação e Controle dos aparelhos de ar-condicionado de um ambiente, com a rotina de manutenção registrada.' },
+      { q: 'O que é o PMOC?', a: 'É o Plano de Manutenção, Operação e Controle: manutenções periódicas com registros técnicos e controle microbiológico, para garantir a qualidade do ar e o bom funcionamento dos aparelhos.' },
+      { q: 'Quem a JJC atende com PMOC?', a: 'Empresas, comércios, condomínios e órgãos públicos, com emissão de laudos e ART.' },
     ],
   },
 ];
@@ -186,8 +187,18 @@ export default defineClient({
   testimonials: {
     eyebrow: 'Avaliações no Google',
     title: '<em>264</em> avaliações no Google.',
-    lede: 'Veja o que os clientes contam sobre a JJC direto no Google.',
-    items: [],
+    lede: 'Trechos reais de clientes, como foram publicados no Google.',
+    linkLabel: 'Ver todas no Google',
+    items: [
+      { quote: 'Excelente, usei o serviço de instalação de ar condicionado e recomendo.', name: 'Cliente', context: 'Avaliação no Google' },
+      { quote: 'Atendimento rápido, equipe que veio realizar atendimento muito atenciosa, cuidadosa e responsável.', name: 'Cliente', context: 'Avaliação no Google' },
+      {
+        quote:
+          'Profissionais de qualidade, vieram de Blumenau até Floripa instalar 4 máquinas na minha casa, ficou excelente a instalação e acabamento, preço justo, qualidade e confiança, recomendo 100%!!!',
+        name: 'Cliente',
+        context: 'Avaliação no Google',
+      },
+    ],
   },
   quote: {
     title: 'Peça seu orçamento pelo WhatsApp.',
