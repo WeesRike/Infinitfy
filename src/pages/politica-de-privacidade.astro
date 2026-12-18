@@ -11,7 +11,7 @@ const crumbs = [{ name: 'Política de privacidade', href: '/politica-de-privacid
     <div class="wrap prose">
       <p><strong>Modelo — revise com seu jurídico antes de publicar.</strong></p>
       <h2>Quem somos</h2>
-      <p>{brand.legalName ?? brand.fullName}{brand.cnpj && `, CNPJ ${brand.cnpj}`}, com sede em {contact.address.street}, {contact.address.city}/{contact.address.state}, é a controladora dos dados tratados neste site.</p>
+      <p>{brand.legalName ?? brand.fullName}{brand.cnpj && `, CNPJ ${brand.cnpj}`}, com sede em {contact.address.street ? `${contact.address.street}, ` : ''}{contact.address.city}/{contact.address.state}, é a controladora dos dados tratados neste site.</p>
       <h2>Quais dados coletamos</h2>
       <ul>
         {wa ? (

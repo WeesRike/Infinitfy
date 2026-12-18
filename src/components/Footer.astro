@@ -47,8 +47,8 @@ const year = new Date().getFullYear();
           {contact.email && <li><a href={`mailto:${contact.email}`}>{contact.email}</a></li>}
         </ul>
         <address>
-          <span itemprop="streetAddress">{contact.address.street}</span><br />
-          {contact.address.district} · <span itemprop="addressLocality">{contact.address.city}</span>/<span itemprop="addressRegion">{contact.address.state}</span><br />
+          {contact.address.street ? <><span itemprop="streetAddress">{contact.address.street}</span><br /></> : <>Atendimento a domicílio<br /></>}
+          {contact.address.district && <>{contact.address.district} · </>}<span itemprop="addressLocality">{contact.address.city}</span>/<span itemprop="addressRegion">{contact.address.state}</span><br />
           {contact.address.postalCode && <>CEP <span itemprop="postalCode">{contact.address.postalCode}</span></>}
         </address>
         <ul role="list" class="hours">{contact.hours.map((h) => <li>{h.label}</li>)}{contact.emergencyLabel && <li>{contact.emergencyLabel}</li>}</ul>

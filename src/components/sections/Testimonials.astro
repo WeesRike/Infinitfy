@@ -17,9 +17,9 @@ const rating = proof.googleRating?.toFixed(1).replace('.', ',');
     </div>
     {onlyRating ? (
       <a class="rating" href={contact.social.google} target="_blank" rel="noopener">
-        <span class="stars" aria-hidden="true">★★★★★</span>
-        <span class="big">{rating}</span>
-        <span>{proof.googleReviews} avaliações no Google</span>
+        {rating && <span class="stars" aria-hidden="true">★★★★★</span>}
+        <span class="big">{rating ?? proof.googleReviews}</span>
+        <span>{rating ? `${proof.googleReviews} avaliações no Google` : 'avaliações no Google'}</span>
         <span class="go">Ler as avaliações no Google →</span>
       </a>
     ) : (

@@ -4,6 +4,9 @@ interface Props { class?: string }
 const word = brand.logoWord;
 const rest = brand.fullName.toLowerCase().startsWith(word.toLowerCase()) ? brand.fullName.slice(word.length).trim() : '';
 ---
+{brand.logoImage ? (
+<span class:list={['logo', 'img', Astro.props.class]}><img src={brand.logoImage.src} width={brand.logoImage.width} height={brand.logoImage.height} alt={brand.fullName} decoding="async" /></span>
+) : (
 <span class:list={['logo', Astro.props.class]}>
   <svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round">
     <path class="l1" d="M4 10.5h15.5a4 4 0 1 0-4-4" />
@@ -12,8 +15,10 @@ const rest = brand.fullName.toLowerCase().startsWith(word.toLowerCase()) ? brand
   </svg>
   <span class="word">{word}{rest && <span class="sr-only"> {rest}</span>}</span>
 </span>
+)}
 <style>
   .logo { display: inline-flex; align-items: center; gap: 0.5rem; font-family: var(--f-display); font-weight: 650; font-size: 1.5rem; letter-spacing: -0.05em; line-height: 1; }
+  .logo.img img { display: block; height: 40px; width: auto; }
   .logo svg { color: var(--ice-2); }
   :global(.dark) .logo svg { color: var(--ice); }
   .l1, .l2, .l3 { stroke-dasharray: 40; stroke-dashoffset: 0; }

@@ -109,6 +109,8 @@ export interface ClientConfig {
     foundingYear?: number;
     /** Palavra do logo (minúsculas ficam elegantes no layout) */
     logoWord: string;
+    /** Logo do cliente em imagem (arquivo em public/), clara para fundo escuro. Sem ele, usa a marca genérica com logoWord. */
+    logoImage?: { src: string; width: number; height: number };
     /** Frase que descreve a empresa no rodapé e no schema */
     about: string;
   };
@@ -118,7 +120,8 @@ export interface ClientConfig {
     whatsappE164: string;
     whatsappDisplay: string;
     email?: string;
-    address: { street: string; district: string; city: string; state: string; postalCode?: string; country: string };
+    /** Sem street/district: empresa que atende a domicílio, sem endereço físico */
+    address: { street?: string; district?: string; city: string; state: string; postalCode?: string; country: string };
     geo?: { lat: number; lng: number };
     hours: Hours[];
     emergencyLabel?: string;

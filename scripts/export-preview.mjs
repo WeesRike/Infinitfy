@@ -46,6 +46,12 @@ const withBase = (url) => {
 // Links montados por script (ex.: calculadora → orçamento) ganham a pasta no clique.
 const shim = `<script>(()=>{const B=${JSON.stringify(BASE)};document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[href^="/"]');if(!a)return;const h=a.getAttribute('href');if(h.startsWith('//')||h.startsWith(B))return;const m=h.match(/^\\/([^?#]*)(.*)$/);let p=m[1];if(p&&!/\\.[a-z0-9]+$/i.test(p)&&!p.endsWith('/'))p+='/';a.setAttribute('href',B+p+m[2])},true)})()</script>`;
 
+// logos de outros clientes ficam de fora
+const allHtml = walk(OUT).filter((f) => f.endsWith('.html')).map((f) => readFileSync(f, 'utf8')).join('\n');
+if (existsSync(join(OUT, 'logos'))) {
+  for (const f of readdirSync(join(OUT, 'logos'))) if (!allHtml.includes(`/logos/${f}`)) rmSync(join(OUT, 'logos', f));
+}
+
 let pages = 0;
 for (const file of walk(OUT).filter((f) => f.endsWith('.html'))) {
   let h = readFileSync(file, 'utf8');
